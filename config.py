@@ -113,6 +113,8 @@ CARPETA_CAPTURAS = Path.home() / "Pictures" / "Capturas Primo"
 
 # ---------------------------------------------------------------- agente
 MAX_LLAMADAS_LLM = 4        # por incidente
+LLM_ESPERA_S = 12           # máximo por petición a Gemini (sin esto, una petición colgada dejaba al Primo mudo)
+LLM_PLAZO_S = 30            # máximo por llamada contando los modelos de respaldo; después sigue con plantilla
 MAX_HERRAMIENTAS = 8        # por incidente
 TURNOS_CORTO_PLAZO = 6
 HISTORIAL_DB = RAIZ / "historial.sqlite"

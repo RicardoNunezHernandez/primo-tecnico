@@ -313,7 +313,7 @@ con `permitido`, `pide_permiso` o `bloqueado`.
    página de tamaño de texto, y si no hay ninguna red ofrece abrir la página de Wi-Fi.
 4. **Planificador Gemini:** quejas compuestas o ambiguas. Function calling con las
    16 herramientas declaradas (las declaraciones se generan del registro), temperatura 0.3,
-   **máximo 4 llamadas por incidente** y 8 herramientas (antes eran 3 y 6; se subió al agregar los comandos; en las corridas medidas el máximo usado fue 3). El plan del LLM se muestra en el
+   **máximo 4 llamadas por incidente** y 8 herramientas (antes eran 3 y 6; se subió al agregar los comandos; en las corridas medidas el máximo usado fue 3). Cada petición a Gemini tiene un límite de 12 s y cada llamada, contando los modelos de respaldo, de 30 s: el 8 de diciembre una petición se quedó colgada 99.7 s y el Primo no contestaba; ahora, si se agota el tiempo, prueba el respaldo y si no, explica con plantilla o usa el router de reglas. El plan del LLM se muestra en el
    panel. Las instrucciones le piden que, si ninguna herramienta lo arregla, lo diga y abra
    la página exacta con `abrir_configuracion`. Para lo que las otras herramientas no cubren
    (batería, dispositivos con error, actualizaciones...) puede proponer comandos con

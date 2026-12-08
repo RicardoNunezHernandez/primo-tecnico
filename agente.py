@@ -386,6 +386,7 @@ class Agente:
         self._cliente = None
         self.turnos: deque = deque(maxlen=config.TURNOS_CORTO_PLAZO)
         self.pendiente: list[dict] = []
+        self._rechazado: tuple[float, list[dict]] | None = None
         self.contexto_pendiente: dict = {}
         self.llamadas = 0
         self.herramientas_usadas = 0
@@ -502,6 +503,7 @@ class Agente:
 
     def _nuevo_incidente(self, texto: str) -> None:
         self.pendiente = []
+        self._rechazado = None
         self.llamadas = 0
         self.herramientas_usadas = 0
         self.contexto_pendiente = {"queja": texto, "causas": []}
@@ -549,9 +551,16 @@ class Agente:
             if es_si(t):
                 return self.ejecutar_pendiente()
             if es_no(t):
+                # se guarda un rato por si cambia de opinión («no»... «sí, quítalo»)
+                self._rechazado = (time.time(), list(self.pendiente))
                 self.pendiente = []
                 self._mostrar_pendiente()
                 return [self._decir("Va, no toco nada. Si cambias de opinión, nada más dime.")]
+        elif es_si(t) and self._rechazado and time.time() - self._rechazado[0] < 300:
+            # cambió de opinión: se retoma lo propuesto; la Guardia lo vuelve a validar al ejecutar
+            self.pendiente = self._rechazado[1]
+            self._rechazado = None
+            return self.ejecutar_pendiente()
         elif es_si(t) or es_no(t):
             return [self._decir("Ahorita no tengo nada pendiente. Cuéntame qué le pasa a tu compu.")]
 
@@ -670,7 +679,14 @@ class Agente:
             thinking_config=types.ThinkingConfig(thinking_level="low"),
         )
         ultimo_error = None
+        plazo = time.time() + config.LLM_PLAZO_S
         for modelo in self.modelos:
+            restante = plazo - time.time()
+            if restante < 3:
+                ultimo_error = TimeoutError(f"Gemini no contestó en {config.LLM_PLAZO_S} s")
+                break
+            # Límite por petición: si Gemini se cuelga, se prueba el respaldo o se sigue con plantilla.
+            cfg.http_options = types.HttpOptions(timeout=int(min(config.LLM_ESPERA_S, restante) * 1000))
             try:
                 t = time.time()
                 r = self._cliente_llm().models.generate_content(model=modelo, contents=contenidos, config=cfg)
