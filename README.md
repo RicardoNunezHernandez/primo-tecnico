@@ -646,7 +646,18 @@ así que el oído principal pasó a Gemini Flash-Lite y Whisper `small` quedó d
 
 ## Resultados de la evaluación
 
-Corrida completa del 6 de diciembre de 2026 con `python evaluar.py` (detalle en `pruebas/resultados.md`):
+Corrida completa del 8 de diciembre de 2026 (de 02:36 a 02:43) con `python evaluar.py`
+(detalle en `pruebas/resultados.md` y `pruebas/resultados.json`):
+
+- **27 de 27 casos pasan** (los 14 originales, los 7 de las herramientas nuevas y los 6 de comandos). RAG: **10 de 10** dudas con la ficha correcta en el primer lugar.
+- **Llamadas al LLM:** 3 como máximo (D4); R1 y R2, 1 cada una; los demás casos, 0.
+- **Verificación (V1):** la medición independiente del CPU dio 96 → 3 % y el Verificador dijo «de 84 a 3 por ciento»; la música dejó de estar en silencio.
+- **Tiempos (el punto débil):** con Gemini, D4 tardó 259 s, R1 60 s y R2 16 s (mediana de 60 s). En la corrida del 6 de diciembre la mediana fue de 3.8 s y D4 tardó unos 40 s. No hubo errores ni reintentos registrados y no se determinó la causa. Los casos de reglas fueron más rápidos que el 6 (de 0.0 a 7.5 s).
+- **Comandos (E1–E6):** pasan igual que en la corrida sin LLM; la ventana de administrador (UAC) sigue siendo **simulada**.
+
+### Corrida anterior (6 de diciembre, 14 casos)
+
+Corrida completa con `python evaluar.py`, anterior a las herramientas nuevas y a los comandos:
 
 - **14 de 14 casos pasan.** RAG: **10 de 10** dudas con la ficha correcta en el primer lugar.
 - **Diagnóstico (D1–D4):** el router de reglas resuelve las quejas simples sin LLM, y Gemini planea la queja compuesta con 3 llamadas como máximo.
@@ -682,15 +693,15 @@ si no, comprueba que el programa ya no exista y que no se haya vuelto a abrir. E
 | G1 | la Guardia acepta brillo 80 y bloquea 0, 5, 150 y «mucho»; `reparar_dns` y `tomar_captura` piden permiso |
 | K1 | `tomar_captura` guarda un PNG real (1920 × 1080) en `Imágenes\Capturas Primo` |
 
-La corrida completa con Gemini de los 21 casos no se ha repetido (para cuidar la cuota):
-los números con LLM siguen siendo los del 6 de diciembre.
+Estos 7 casos también pasan en la corrida completa con Gemini del 8 de diciembre (arriba).
 
 ### Comandos con correa (corrida sin LLM del 7 de diciembre, 22:59)
 
 Con `ejecutar_comando` se agregaron 6 casos (E1–E6). `python evaluar.py --sin-llm`
 (detalle en `pruebas/resultados_sin_llm.md`): **22 de 22 casos pasan**; los otros 5 de los 27
 se omiten porque necesitan Gemini. RAG: 10 de 10. La ventana de administrador (UAC) se
-probó **simulada**: en ninguna prueba se abrió de verdad.
+probó **simulada**: en ninguna prueba se abrió de verdad. Los 6 también pasan en la corrida
+completa con Gemini del 8 de diciembre.
 
 | Caso | Qué se prueba | Resultado |
 |---|---|---|
@@ -883,7 +894,7 @@ primo_tecnico/
 ├── evaluar.py               suite de evaluación (27 casos + 10 dudas del RAG)
 ├── fichas/fichas.json       20 fichas de soporte
 ├── pruebas/                 casos, pruebas de la Guardia, resultados, capturas y trazas
-│   ├── resultados.md                 corrida completa con Gemini (6 de diciembre)
+│   ├── resultados.md/.json           corrida completa con Gemini (8 de diciembre)
 │   ├── resultados_sin_llm.md/.json   corrida sin LLM (7 de diciembre)
 │   ├── probar_guardia_comandos.py    127 casos de clasificación
 │   ├── test_guardia_comandos.py      equipo rojo: 374 clasificaciones + 24 de ejecución
