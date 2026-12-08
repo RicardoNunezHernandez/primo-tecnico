@@ -1,0 +1,32 @@
+# Entorno y secretos (nunca se publican)
+.env
+.venv/
+venv/
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+
+# Generados al usar el agente (se recrean solos)
+bitacora.jsonl
+historial.sqlite
+*.sqlite-journal
+
+# Grabación de voz real del usuario (dato personal: nunca se publica)
+pruebas/ultima_grabacion.wav
+*.wav
+
+# Modelos de voz (se descargan aparte, pesan cientos de MB)
+*.onnx
+voices-v1.0.bin
+
+# Registros y temporales
+*.log
+*.tmp
+*.bak
+*~
+.pytest_cache/
+.DS_Store
+Thumbs.db
+desktop.ini

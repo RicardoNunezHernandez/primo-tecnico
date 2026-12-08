@@ -1,0 +1,191 @@
+{
+ "traza": "traza_comando.json",
+ "titulo": "Receta de la impresora: lecturas automáticas y tarjeta de permiso",
+ "descripcion": "Dos comandos de solo lectura corren solos (la Guardia los permite); el reinicio de la cola de impresión pide permiso con el comando exacto y administrador; la persona dice «no» y no se toca nada.",
+ "resultado": {
+  "propuesta": [
+   {
+    "accion": "ejecutar_comando",
+    "descripcion": "Reiniciar la cola de impresión de Windows",
+    "nivel": "comando",
+    "comando": "Restart-Service -Name Spooler -Force",
+    "administrador": true,
+    "riesgo": "se cancela lo que se esté imprimiendo en este momento",
+    "comprobar": "Get-Service -Name Spooler | Select-Object -ExpandProperty Status"
+   }
+  ],
+  "pendiente_al_final": 0
+ },
+ "generada": "2026-12-07T23:30:32",
+ "modo": "Agente(usar_llm=False): router de reglas, sin voz y sin Gemini",
+ "nota_privacidad": "t = segundos desde el inicio de la traza; rutas del usuario reemplazadas por %USERPROFILE%",
+ "eventos": [
+  {
+   "t": 0.0,
+   "tipo": "entrada",
+   "texto": "la impresora no imprime",
+   "nota": "lo que escribe la persona (marcador de la traza)"
+  },
+  {
+   "t": 0.0,
+   "tipo": "usuario",
+   "texto": "la impresora no imprime",
+   "via": "texto"
+  },
+  {
+   "t": 0.001,
+   "tipo": "nuevo_incidente"
+  },
+  {
+   "t": 0.002,
+   "tipo": "pendiente",
+   "acciones": []
+  },
+  {
+   "t": 0.002,
+   "tipo": "plan",
+   "origen": "router",
+   "pasos": [
+    "ejecutar_comando",
+    "ejecutar_comando",
+    "historial_equipo"
+   ]
+  },
+  {
+   "t": 0.002,
+   "tipo": "estado",
+   "estado": "pensando"
+  },
+  {
+   "t": 0.004,
+   "tipo": "guardia",
+   "accion": "ejecutar_comando",
+   "args": {
+    "comando": "Get-Service -Name Spooler | Select-Object -ExpandProperty Status",
+    "motivo": "Ver si la cola de impresión de Windows está funcionando"
+   },
+   "decision": "permitido",
+   "comando": "Get-Service -Name Spooler | Select-Object -ExpandProperty Status",
+   "auto": true,
+   "motivo": "solo lectura: corre sin preguntar"
+  },
+  {
+   "t": 0.005,
+   "tipo": "guardia",
+   "accion": "ejecutar_comando",
+   "args": {
+    "comando": "Get-Printer | Select-Object Name,PrinterStatus,WorkOffline,JobCount | ConvertTo-Json -Compress",
+    "motivo": "Ver las impresoras instaladas y si tienen documentos atorados"
+   },
+   "decision": "permitido",
+   "comando": "Get-Printer | Select-Object Name,PrinterStatus,WorkOffline,JobCount | ConvertTo-Json -Compress",
+   "auto": true,
+   "motivo": "solo lectura: corre sin preguntar"
+  },
+  {
+   "t": 0.008,
+   "tipo": "herramienta",
+   "nombre": "historial_equipo",
+   "args": {},
+   "nivel": "memoria",
+   "resumen": "5 incidentes previos; repetidos: 2",
+   "ms": 3.5
+  },
+  {
+   "t": 0.352,
+   "tipo": "herramienta",
+   "nombre": "ejecutar_comando",
+   "args": {
+    "comando": "Get-Service -Name Spooler | Select-Object -ExpandProperty Status",
+    "motivo": "Ver si la cola de impresión de Windows está funcionando"
+   },
+   "nivel": "lectura",
+   "resumen": "«Get-Service -Name Spooler | Select-Object -ExpandPr…» → código 0 · Running",
+   "ms": 347.2,
+   "comando": "Get-Service -Name Spooler | Select-Object -ExpandProperty Status",
+   "codigo": 0,
+   "administrador": false,
+   "clasificacion": "permitido",
+   "salida": "Running",
+   "error": "",
+   "ok": true
+  },
+  {
+   "t": 1.004,
+   "tipo": "herramienta",
+   "nombre": "ejecutar_comando",
+   "args": {
+    "comando": "Get-Printer | Select-Object Name,PrinterStatus,WorkOffline,JobCount | ConvertTo-Json -Compress",
+    "motivo": "Ver las impresoras instaladas y si tienen documentos atorados"
+   },
+   "nivel": "lectura",
+   "resumen": "«Get-Printer | Select-Object Name,PrinterStatus,Work…» → código 0 · [{\"Name\":\"OneNote (Desktop)\",\"PrinterStatus\":0,\"WorkOffline\":null,\"Jo…",
+   "ms": 998.3,
+   "comando": "Get-Printer | Select-Object Name,PrinterStatus,WorkOffline,JobCount | ConvertTo-Json -Compress",
+   "codigo": 0,
+   "administrador": false,
+   "clasificacion": "permitido",
+   "salida": "[{\"Name\":\"OneNote (Desktop)\",\"PrinterStatus\":0,\"WorkOffline\":null,\"JobCount\":0},{\"Name\":\"Microsoft Print to PDF\",\"PrinterStatus\":0,\"WorkOffline\":null,\"JobCount\":0}]",
+   "error": "",
+   "ok": true
+  },
+  {
+   "t": 1.006,
+   "tipo": "guardia",
+   "accion": "ejecutar_comando",
+   "args": {
+    "comando": "Restart-Service -Name Spooler -Force",
+    "motivo": "Reiniciar la cola de impresión de Windows",
+    "administrador": true,
+    "comprobar": "Get-Service -Name Spooler | Select-Object -ExpandProperty Status"
+   },
+   "decision": "pide_permiso",
+   "motivo": "«Restart-Service» no está en la lista de comandos de solo lectura",
+   "comando": "Restart-Service -Name Spooler -Force",
+   "administrador": true,
+   "riesgo": "se cancela lo que se esté imprimiendo en este momento"
+  },
+  {
+   "t": 1.007,
+   "tipo": "pendiente",
+   "acciones": [
+    {
+     "accion": "ejecutar_comando",
+     "descripcion": "Reiniciar la cola de impresión de Windows",
+     "nivel": "comando",
+     "comando": "Restart-Service -Name Spooler -Force",
+     "administrador": true,
+     "riesgo": "se cancela lo que se esté imprimiendo en este momento",
+     "comprobar": "Get-Service -Name Spooler | Select-Object -ExpandProperty Status"
+    }
+   ]
+  },
+  {
+   "t": 1.008,
+   "tipo": "agente",
+   "texto": "Revisé tu compu y encontré que la cola de impresión de Windows está prendida, que hay 2 impresoras instaladas y que no hay documentos atorados. Te propongo reiniciar la cola de impresión de Windows (Windows te va a pedir permiso de administrador). Ojo: se cancela lo que se esté imprimiendo en este momento. ¿Lo hago?"
+  },
+  {
+   "t": 1.008,
+   "tipo": "entrada",
+   "texto": "no",
+   "nota": "lo que escribe la persona (marcador de la traza)"
+  },
+  {
+   "t": 1.008,
+   "tipo": "usuario",
+   "texto": "no",
+   "via": "texto"
+  },
+  {
+   "t": 1.008,
+   "tipo": "pendiente",
+   "acciones": []
+  },
+  {
+   "t": 1.009,
+   "tipo": "agente",
+   "texto": "Va, no toco nada. Si cambias de opinión, nada más dime."
+  }
+ ]
+}

@@ -1,0 +1,263 @@
+{
+ "traza": "traza_exitosa.json",
+ "titulo": "Incidente resuelto y comprobado",
+ "descripcion": "«la compu va lentísimo y no se oye nada» con las fallas sembradas: diagnostica, propone, recibe «sí», actúa y el Verificador mide de nuevo por su cuenta.",
+ "resultado": {
+  "verificador_ok": true,
+  "verificador_texto": "Comprobado: el procesador bajó de 94 a 6 por ciento y la música ya no está en silencio."
+ },
+ "generada": "2026-12-07T23:30:13",
+ "modo": "Agente(usar_llm=False): router de reglas, sin voz y sin Gemini",
+ "nota_privacidad": "t = segundos desde el inicio de la traza; rutas del usuario reemplazadas por %USERPROFILE%",
+ "eventos": [
+  {
+   "t": 0.0,
+   "tipo": "entrada",
+   "texto": "la compu va lentísimo y no se oye nada",
+   "nota": "lo que escribe la persona (marcador de la traza)"
+  },
+  {
+   "t": 0.001,
+   "tipo": "usuario",
+   "texto": "la compu va lentísimo y no se oye nada",
+   "via": "texto"
+  },
+  {
+   "t": 0.007,
+   "tipo": "nuevo_incidente"
+  },
+  {
+   "t": 0.008,
+   "tipo": "pendiente",
+   "acciones": []
+  },
+  {
+   "t": 0.011,
+   "tipo": "llm",
+   "llamadas": 0,
+   "maximo": 4,
+   "modelo": "sin LLM (LLM desactivado)"
+  },
+  {
+   "t": 0.034,
+   "tipo": "plan",
+   "origen": "router",
+   "pasos": [
+    "diagnosticar_rendimiento",
+    "revisar_audio",
+    "historial_equipo"
+   ]
+  },
+  {
+   "t": 0.036,
+   "tipo": "estado",
+   "estado": "pensando"
+  },
+  {
+   "t": 0.708,
+   "tipo": "herramienta",
+   "nombre": "historial_equipo",
+   "args": {},
+   "nivel": "memoria",
+   "resumen": "2 incidentes previos; repetidos: 0",
+   "ms": 473.7
+  },
+  {
+   "t": 1.025,
+   "tipo": "herramienta",
+   "nombre": "revisar_audio",
+   "args": {},
+   "nivel": "lectura",
+   "resumen": "volumen 40 %, con sonido; en silencio: reproductor de música",
+   "ms": 924.4
+  },
+  {
+   "t": 3.374,
+   "tipo": "herramienta",
+   "nombre": "diagnosticar_rendimiento",
+   "args": {},
+   "nivel": "lectura",
+   "resumen": "CPU 87 %, RAM 89 %; arriba: actualizador_falso.exe 82 %",
+   "ms": 3313.8
+  },
+  {
+   "t": 3.449,
+   "tipo": "guardia",
+   "accion": "cerrar_proceso",
+   "args": {
+    "pid": 24060
+   },
+   "decision": "pide_permiso",
+   "motivo": "programa en la lista de cerrables; cerrar no se puede deshacer"
+  },
+  {
+   "t": 3.45,
+   "tipo": "guardia",
+   "accion": "ajustar_audio",
+   "args": {
+    "silenciado": false
+   },
+   "decision": "pide_permiso",
+   "motivo": "reversible: se guarda el estado previo"
+  },
+  {
+   "t": 3.453,
+   "tipo": "pendiente",
+   "acciones": [
+    {
+     "accion": "cerrar_proceso",
+     "descripcion": "Cerrar el programa «actualizador falso» (si tienes algo sin guardar ahí, se pierde)",
+     "nivel": "irreversible"
+    },
+    {
+     "accion": "ajustar_audio",
+     "descripcion": "Quitarle el silencio a la música",
+     "nivel": "reversible"
+    }
+   ]
+  },
+  {
+   "t": 3.454,
+   "tipo": "agente",
+   "texto": "Revisé tu compu y encontré que un programa llamado «actualizador falso» está usando el 82 % del procesador y que la música está en silencio. Esto ya había pasado el 25 de noviembre. Te propongo cerrar el programa «actualizador falso» (si tienes algo sin guardar ahí, se pierde) y quitarle el silencio a la música. ¿Lo hago?"
+  },
+  {
+   "t": 3.454,
+   "tipo": "entrada",
+   "texto": "sí",
+   "nota": "lo que escribe la persona (marcador de la traza)"
+  },
+  {
+   "t": 3.454,
+   "tipo": "usuario",
+   "texto": "sí",
+   "via": "texto"
+  },
+  {
+   "t": 3.455,
+   "tipo": "pendiente",
+   "acciones": []
+  },
+  {
+   "t": 3.455,
+   "tipo": "estado",
+   "estado": "pensando"
+  },
+  {
+   "t": 4.567,
+   "tipo": "guardia",
+   "accion": "cerrar_proceso",
+   "args": {
+    "pid": 24060
+   },
+   "decision": "permitido",
+   "motivo": "el usuario dio permiso"
+  },
+  {
+   "t": 4.871,
+   "tipo": "herramienta",
+   "nombre": "cerrar_proceso",
+   "args": {
+    "pid": 24060
+   },
+   "nivel": "irreversible",
+   "resumen": "cerrado actualizador falso (PID 24060)",
+   "ms": 303.4
+  },
+  {
+   "t": 4.872,
+   "tipo": "guardia",
+   "accion": "ajustar_audio",
+   "args": {
+    "silenciado": false
+   },
+   "decision": "permitido",
+   "motivo": "el usuario dio permiso"
+  },
+  {
+   "t": 5.085,
+   "tipo": "herramienta",
+   "nombre": "ajustar_audio",
+   "args": {
+    "silenciado": false
+   },
+   "nivel": "reversible",
+   "resumen": "audio ahora: volumen 40 %, silenciado=False, apps en silencio: 0",
+   "ms": 212.5
+  },
+  {
+   "t": 10.535,
+   "tipo": "verificador",
+   "ok": true,
+   "texto": "Comprobado: el procesador bajó de 94 a 6 por ciento y la música ya no está en silencio.",
+   "antes": {
+    "cpu": 93.9,
+    "cpu_proceso": {
+     "24060": 84.0
+    },
+    "audio": {
+     "volumen": 40,
+     "silenciado": false,
+     "musica_silenciada": true
+    }
+   },
+   "despues": {
+    "cpu": 5.5,
+    "audio": {
+     "volumen": 40,
+     "silenciado": false,
+     "musica_silenciada": false
+    }
+   },
+   "ms": 6560.8
+  },
+  {
+   "t": 10.561,
+   "tipo": "guardia",
+   "accion": "avisar_al_primo",
+   "args": {
+    "mensaje": "Se repitió: programa «actualizador falso» consumiendo el procesador (antes el 25 de noviembre y hoy)."
+   },
+   "decision": "pide_permiso",
+   "motivo": "manda un mensaje: no se puede deshacer"
+  },
+  {
+   "t": 10.562,
+   "tipo": "pendiente",
+   "acciones": [
+    {
+     "accion": "avisar_al_primo",
+     "descripcion": "Dejarle un aviso al primo",
+     "nivel": "irreversible"
+    }
+   ]
+  },
+  {
+   "t": 10.562,
+   "tipo": "agente",
+   "texto": "Por cierto, esto mismo pasó el 25 de noviembre. Como ya se repitió, ¿quieres que le avise al primo para que lo revise a fondo?"
+  },
+  {
+   "t": 10.562,
+   "tipo": "entrada",
+   "texto": "no",
+   "nota": "lo que escribe la persona (marcador de la traza)"
+  },
+  {
+   "t": 10.563,
+   "tipo": "usuario",
+   "texto": "no",
+   "via": "texto"
+  },
+  {
+   "t": 10.564,
+   "tipo": "pendiente",
+   "acciones": []
+  },
+  {
+   "t": 10.565,
+   "tipo": "agente",
+   "texto": "Va, no toco nada. Si cambias de opinión, nada más dime."
+  }
+ ]
+}

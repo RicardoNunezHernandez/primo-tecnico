@@ -1,0 +1,264 @@
+[
+  {
+    "id": "F01",
+    "titulo": "Tomar una captura de pantalla",
+    "palabras_clave": ["captura de pantalla", "pantallazo", "sacar foto a la pantalla", "foto de lo que veo", "screenshot", "imprimir pantalla", "recortar un pedazo de la pantalla", "mandar lo que sale en la pantalla", "guardar la imagen de la pantalla"],
+    "pasos": [
+      "Presiona juntas las teclas Windows + Shift + S.",
+      "La pantalla se oscurece: arrastra el mouse para marcar el pedazo que quieres.",
+      "La imagen se copia sola; pégala con Ctrl + V en WhatsApp, el correo o Word.",
+      "Si quieres toda la pantalla, presiona la tecla Impr Pant (a veces dice PrtSc).",
+      "Para guardarla como archivo, da clic en el aviso que sale abajo a la derecha y luego en Guardar."
+    ],
+    "nota": "Antes de mandar una captura, revisa que no se vean contraseñas, datos del banco ni códigos."
+  },
+  {
+    "id": "F02",
+    "titulo": "No se oye nada: volumen bajo o en silencio",
+    "palabras_clave": ["no se oye", "no suena", "no se escucha nada", "se fue el sonido", "sin sonido", "sin audio", "volumen", "está en silencio", "mute", "está muda", "las bocinas no suenan", "el video no suena"],
+    "pasos": [
+      "Busca el icono de la bocina abajo a la derecha, junto a la hora, y dale clic.",
+      "Si la bocina tiene una rayita o una X, dale clic para quitar el silencio.",
+      "Sube la barrita del volumen hasta la mitad.",
+      "Revisa que el video o el programa también tenga su volumen arriba.",
+      "Si usas bocinas externas, checa que estén prendidas y bien conectadas."
+    ],
+    "nota": "Si después de esto sigue sin sonar nada, pídele al primo que revise el controlador de audio."
+  },
+  {
+    "id": "F03",
+    "titulo": "El sonido sale por otro aparato (audífonos o bocina Bluetooth)",
+    "palabras_clave": ["suena en los audífonos", "sale por la bocina bluetooth", "audífonos", "bocina bluetooth", "el sonido se va a otro lado", "se oye en otro aparato", "cambiar por dónde sale el sonido", "se oye en la tele", "diadema", "dispositivo de salida"],
+    "pasos": [
+      "Da clic en la bocina junto a la hora.",
+      "Busca la flechita junto a la barra de volumen (Windows 11) o el nombre del aparato arriba de la barra (Windows 10).",
+      "Elige las bocinas o altavoces de la compu, o los audífonos que quieres usar.",
+      "Si un aparato Bluetooth se conecta solo, desconéctalo en Configuración > Bluetooth y dispositivos.",
+      "Pon algo de música para comprobar por dónde sale el sonido."
+    ],
+    "nota": "Si no aparece ningún aparato en la lista, llama al primo antes de instalar programas de internet."
+  },
+  {
+    "id": "F04",
+    "titulo": "La compu va lenta o un programa consume demasiado",
+    "palabras_clave": ["la compu va lenta", "está muy lenta", "se traba", "se alenta", "tarda mucho", "va lentísima", "anda lenta", "se pone pesada", "todo tarda", "programa que consume mucho", "procesador al cien", "no avanza"],
+    "pasos": [
+      "Guarda lo que estés haciendo.",
+      "Presiona Ctrl + Shift + Esc para abrir el Administrador de tareas.",
+      "Da clic en la columna CPU para ordenar: los de arriba son los que más trabajan.",
+      "Si ves un programa que tú no abriste comiéndose mucho, anota su nombre y pregúntale al primo antes de cerrarlo.",
+      "Cierra las pestañas y programas que no estés usando.",
+      "Reinicia la compu si lleva muchos días sin apagarse."
+    ],
+    "nota": "No cierres procesos con nombre de Windows o del antivirus; si tienes duda, pregunta primero."
+  },
+  {
+    "id": "F05",
+    "titulo": "La compu se calienta o el ventilador hace mucho ruido",
+    "palabras_clave": ["se calienta", "está muy caliente", "el ventilador suena mucho", "hace mucho ruido", "zumba", "echa aire caliente", "suena como avión", "quema", "se sobrecalienta", "ventilador"],
+    "pasos": [
+      "Pon la laptop sobre una mesa dura, nunca sobre la cama, cobijas o las piernas.",
+      "Deja libres las rejillas por donde sale el aire.",
+      "Abre el Administrador de tareas (Ctrl + Shift + Esc) y revisa si algo usa mucho CPU.",
+      "Cierra los programas que no ocupes.",
+      "Si está muy caliente, apágala un rato y déjala enfriar."
+    ],
+    "nota": "Si huele a quemado o se apaga sola, desconéctala y llama al primo; no la abras tú."
+  },
+  {
+    "id": "F06",
+    "titulo": "Disco lleno: liberar espacio y borrar temporales",
+    "palabras_clave": ["disco lleno", "no hay espacio", "no tengo espacio", "ya no cabe nada", "se llenó la memoria", "liberar espacio", "borrar temporales", "archivos basura", "almacenamiento lleno", "no me deja guardar", "falta lugar"],
+    "pasos": [
+      "Abre Inicio, escribe Configuración y entra a Sistema > Almacenamiento.",
+      "Entra a Archivos temporales, marca los temporales y la papelera, y da clic en Quitar archivos.",
+      "Vacía la Papelera de reciclaje después de revisar que no haya nada importante.",
+      "Revisa la carpeta Descargas y borra instaladores viejos que ya no uses.",
+      "Activa el Sensor de almacenamiento para que Windows limpie solo."
+    ],
+    "nota": "Nunca borres a mano carpetas de Windows ni de Archivos de programa; si no sabes qué es un archivo, déjalo."
+  },
+  {
+    "id": "F07",
+    "titulo": "El Wi-Fi dice conectado pero no hay internet",
+    "palabras_clave": ["conectado sin internet", "no hay internet", "el wifi está pero no carga", "no abren las páginas", "sin conexión", "dice conectado pero no jala", "no agarra el internet", "se cayó el internet", "módem", "router", "no carga nada"],
+    "pasos": [
+      "Revisa si en el celular, con el mismo Wi-Fi, sí hay internet.",
+      "Si tampoco hay en el celular, desconecta el módem de la luz, espera 30 segundos y vuelve a conectarlo.",
+      "Espera unos 3 minutos a que las lucecitas del módem se estabilicen.",
+      "En la compu, apaga y prende el Wi-Fi desde el icono junto a la hora.",
+      "Si sigue igual, abre Configuración > Red e Internet y usa Solucionar problemas."
+    ],
+    "nota": "Si el módem tiene una luz roja por mucho rato, llama a tu compañía de internet."
+  },
+  {
+    "id": "F08",
+    "titulo": "Olvidar la red Wi-Fi y volver a conectarse",
+    "palabras_clave": ["olvidar la red", "volver a conectar el wifi", "cambiaron la contraseña del wifi", "no me deja conectarme al wifi", "contraseña del wifi incorrecta", "reconectar", "nueva clave del internet", "no se conecta a la red"],
+    "pasos": [
+      "Da clic en el icono del Wi-Fi junto a la hora.",
+      "Da clic derecho sobre el nombre de tu red y elige Olvidar.",
+      "Espera unos segundos y vuelve a dar clic en tu red.",
+      "Escribe la contraseña con cuidado; si nadie la ha cambiado, viene en la etiqueta de abajo del módem.",
+      "Marca Conectar automáticamente y da clic en Conectar."
+    ],
+    "nota": "Conéctate solo a redes que conozcas y no entres al banco desde un Wi-Fi público."
+  },
+  {
+    "id": "F09",
+    "titulo": "¿Es estafa? Aviso de 'su PC tiene virus, llame a este número'",
+    "palabras_clave": ["su pc tiene virus llame", "aviso de virus con un teléfono", "mensaje de virus", "pantalla roja con un número", "me llamó soporte de microsoft", "me pide marcar a un número", "suena una alarma en la página", "dice que mi compu está bloqueada", "estafa", "fraude", "es real ese aviso", "hablarle a microsoft"],
+    "pasos": [
+      "No te asustes: es un engaño, Microsoft nunca te pide llamar por un aviso en una página.",
+      "Nunca llames ni des acceso remoto, y no instales programas que te pidan como AnyDesk o TeamViewer.",
+      "Cierra el navegador: presiona Ctrl + Shift + Esc, selecciona el navegador y da clic en Finalizar tarea.",
+      "Al volver a abrir el navegador, no restaures las pestañas anteriores.",
+      "Si ya diste datos o acceso, apaga el Wi-Fi y avísale al primo de inmediato."
+    ],
+    "nota": "Nunca llames ni des acceso remoto a quien te contacte primero, y nunca pagues con tarjetas de regalo."
+  },
+  {
+    "id": "F10",
+    "titulo": "Correo o WhatsApp sospechoso con un enlace",
+    "palabras_clave": ["mensaje sospechoso", "me llegó un link raro", "correo raro", "whatsapp con enlace", "ganaste un premio", "tu paquete está detenido", "el banco me pide mis datos", "phishing", "picarle al enlace", "cuenta suspendida", "mensaje de un número desconocido"],
+    "pasos": [
+      "No des clic en el enlace aunque parezca del banco, de la paquetería o de un conocido.",
+      "Fíjate en señales de engaño: prisa, premios, amenazas de bloqueo o faltas de ortografía.",
+      "Si dudas, entra tú a la página oficial o llama al número que viene en tu tarjeta.",
+      "Borra el mensaje y bloquea el número o el remitente.",
+      "Si ya diste clic y escribiste datos, cambia tu contraseña y avisa a tu banco."
+    ],
+    "nota": "Ningún banco te pide contraseñas, NIP ni códigos por mensaje; ante la duda, pregúntale al primo."
+  },
+  {
+    "id": "F11",
+    "titulo": "Actualizaciones de Windows y reinicio pendiente",
+    "palabras_clave": ["actualizaciones", "windows update", "dice que se va a reiniciar", "reinicio pendiente", "se quedó actualizando", "actualizar y apagar", "me pide reiniciar", "tarda en apagarse", "está instalando algo", "no apague el equipo"],
+    "pasos": [
+      "Guarda tus documentos y cierra los programas.",
+      "Abre Inicio > Configuración > Windows Update.",
+      "Si dice Reinicio pendiente, da clic en Reiniciar ahora.",
+      "Deja la laptop conectada al cargador mientras se actualiza.",
+      "No la apagues aunque tarde; puede llevar varios minutos."
+    ],
+    "nota": "Si se queda en el mismo porcentaje más de una hora, llama al primo antes de apagarla a la fuerza."
+  },
+  {
+    "id": "F12",
+    "titulo": "La impresora no imprime",
+    "palabras_clave": ["no imprime", "la impresora no hace nada", "se atoró la impresión", "cola de impresión", "documentos pendientes", "impresora fuera de línea", "mandé a imprimir y nada", "papel atorado", "impresora"],
+    "pasos": [
+      "Revisa que la impresora esté prendida, con papel y sin luces de error.",
+      "Abre Configuración > Bluetooth y dispositivos > Impresoras y escáneres, y elige tu impresora.",
+      "Entra a Abrir cola de impresión y cancela los documentos atorados.",
+      "Apaga la impresora, espera 30 segundos y préndela de nuevo.",
+      "Vuelve a mandar el documento a imprimir."
+    ],
+    "nota": "Si hay papel atorado, apaga la impresora antes de jalarlo y hazlo con cuidado."
+  },
+  {
+    "id": "F13",
+    "titulo": "Hacer la letra más grande (zoom y escala)",
+    "palabras_clave": ["letra más grande", "no alcanzo a leer", "letras muy chiquitas", "agrandar", "zoom", "se ve muy pequeño", "aumentar el tamaño", "escala", "no veo bien", "lupa", "todo se ve chiquito"],
+    "pasos": [
+      "En el navegador, presiona Ctrl y la tecla + para agrandar, Ctrl y - para achicar, y Ctrl y 0 para regresar.",
+      "Para toda la compu, abre Configuración > Sistema > Pantalla.",
+      "En Escala, elige 125 % o 150 %.",
+      "Para agrandar solo el texto, entra a Configuración > Accesibilidad > Tamaño del texto y mueve la barra.",
+      "Si necesitas ver algo muy de cerca, presiona Windows y + para abrir la Lupa (Windows + Esc la cierra)."
+    ],
+    "nota": "Si la pantalla se ve borrosa o cortada después de cambiar la escala, regrésala al valor recomendado."
+  },
+  {
+    "id": "F14",
+    "titulo": "El micrófono no funciona en las videollamadas",
+    "palabras_clave": ["no me escuchan", "el micrófono no funciona", "no se oye mi voz", "en la llamada no me oyen", "micro", "permiso del micrófono", "zoom no me escucha", "meet", "hablo y no sale mi voz"],
+    "pasos": [
+      "En la videollamada, revisa que el icono del micrófono no esté tachado.",
+      "Abre Configuración > Privacidad y seguridad > Micrófono.",
+      "Activa el acceso al micrófono y también el permiso para la aplicación o el navegador que usas.",
+      "En Configuración > Sistema > Sonido, elige el micrófono correcto en Entrada y habla para ver si se mueve la barrita.",
+      "Cierra y vuelve a abrir la videollamada."
+    ],
+    "nota": "Si usas audífonos con micrófono, desconéctalos y conéctalos de nuevo antes de llamar al primo."
+  },
+  {
+    "id": "F15",
+    "titulo": "La pantalla se ve muy oscura: subir el brillo",
+    "palabras_clave": ["se ve muy oscura", "pantalla oscura", "oscurita", "oscurito", "brillo", "subir el brillo", "está opaca", "apagadita", "se oscureció", "muy brillante", "luz de la pantalla", "casi no se ve la pantalla"],
+    "pasos": [
+      "Da clic en el icono del Wi-Fi o de la batería junto a la hora para abrir el panel rápido.",
+      "Mueve hacia la derecha la barra que tiene un solecito.",
+      "También puedes usar las teclas con dibujo de sol en la fila de arriba (a veces junto con la tecla Fn).",
+      "Si la laptop está sin cargador, el ahorro de batería baja el brillo: conéctala.",
+      "Si todo se ve amarillento, apaga la Luz nocturna en Configuración > Sistema > Pantalla."
+    ],
+    "nota": "Si la pantalla se ve negra pero la compu suena prendida, llama al primo."
+  },
+  {
+    "id": "F16",
+    "titulo": "Cerrar un programa congelado con el Administrador de tareas",
+    "palabras_clave": ["se congeló", "no responde", "se quedó pegado", "se trabó el programa", "no me deja cerrar", "la ventana no se cierra", "se quedó en blanco", "cerrar a la fuerza", "finalizar tarea", "se pasmó"],
+    "pasos": [
+      "Espera un minuto: a veces el programa solo está ocupado.",
+      "Presiona Ctrl + Shift + Esc para abrir el Administrador de tareas.",
+      "Busca el programa que dice No responde y selecciónalo.",
+      "Da clic en Finalizar tarea.",
+      "Vuelve a abrir el programa; si era un documento, busca la copia recuperada."
+    ],
+    "nota": "Finaliza solo programas que tú abriste; si toda la compu está congelada, llama al primo antes de apagarla a la fuerza."
+  },
+  {
+    "id": "F17",
+    "titulo": "Hacer una videollamada y que se vea la cámara",
+    "palabras_clave": ["no se ve la cámara", "cámara negra", "no me ven", "hacer videollamada", "cómo hago una videollamada", "camarita", "webcam", "sale negro en la llamada", "permiso de la cámara", "videollamada con la familia"],
+    "pasos": [
+      "Revisa si la cámara tiene una tapita o una tecla con dibujo de cámara, y ábrela.",
+      "Abre Configuración > Privacidad y seguridad > Cámara.",
+      "Activa el acceso a la cámara y el permiso para el navegador o la aplicación.",
+      "Abre la app Cámara de Windows para probar que sí se ve.",
+      "Para la videollamada, abre el enlace que te mandaron (Meet, Zoom o WhatsApp) y da clic en Permitir cuando pida la cámara."
+    ],
+    "nota": "Prende la cámara solo con personas y páginas que conoces; si un desconocido te lo pide, no lo hagas."
+  },
+  {
+    "id": "F18",
+    "titulo": "El navegador abre páginas raras o se llenó de anuncios",
+    "palabras_clave": ["se abren páginas raras", "salen anuncios", "el navegador cambió", "buscador raro", "publicidad por todos lados", "ventanas que se abren solas", "extensiones", "me cambiaron la página de inicio", "chrome está raro", "notificaciones raras"],
+    "pasos": [
+      "En Chrome o Edge, abre el menú de los tres puntitos y entra a Extensiones.",
+      "Quita las extensiones que no reconozcas o que no instalaste tú.",
+      "En la configuración del navegador, busca Restablecer configuración y regresa a los valores originales.",
+      "En la parte de Notificaciones del navegador, bloquea los sitios que no conozcas.",
+      "Haz un análisis con Seguridad de Windows (Inicio > Seguridad de Windows > Protección contra virus)."
+    ],
+    "nota": "Nunca desactives el antivirus ni instales 'limpiadores' que te ofrezca un anuncio; mejor pregúntale al primo."
+  },
+  {
+    "id": "F19",
+    "titulo": "Respaldar las fotos importantes (USB o nube)",
+    "palabras_clave": ["respaldar fotos", "guardar mis fotos", "no quiero perder las fotos", "copia de seguridad", "pasar fotos a una memoria", "usb", "memoria", "nube", "onedrive", "google fotos", "backup", "fotos de la familia"],
+    "pasos": [
+      "Conecta una memoria USB o un disco externo a la compu.",
+      "Abre el Explorador de archivos (Windows + E) y entra a la carpeta Imágenes.",
+      "Selecciona las carpetas de fotos, da clic derecho y elige Copiar.",
+      "Abre la memoria USB, da clic derecho en un espacio vacío y elige Pegar.",
+      "Para tener otra copia, súbelas a OneDrive o Google Fotos con tu cuenta.",
+      "Antes de desconectar la memoria, expúlsala desde el icono junto a la hora."
+    ],
+    "nota": "Ten siempre al menos dos copias en lugares distintos; nunca dejes la única copia en la misma compu."
+  },
+  {
+    "id": "F20",
+    "titulo": "Contraseñas y códigos de verificación: no se comparten",
+    "palabras_clave": ["me pidieron un código", "código de verificación", "me llegó un código por mensaje", "código de whatsapp", "contraseña", "compartir la contraseña", "me robaron la cuenta", "hackearon mi cuenta", "clave", "nip", "verificación en dos pasos", "los seis números"],
+    "pasos": [
+      "Nunca compartas un código que te llegue por SMS o WhatsApp, aunque te lo pida un conocido o 'el banco'.",
+      "Si no pediste ese código, alguien está intentando entrar a tu cuenta: ignóralo.",
+      "Usa contraseñas distintas para el correo, el banco y las redes sociales.",
+      "Activa la verificación en dos pasos en WhatsApp (Ajustes > Cuenta > Verificación en dos pasos).",
+      "Si crees que entraron a tu cuenta, cambia la contraseña desde tu propio teléfono."
+    ],
+    "nota": "Nadie legítimo te pide tus códigos ni contraseñas; si alguien insiste, es estafa y debes avisarle al primo."
+  }
+]

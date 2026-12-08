@@ -1,0 +1,2294 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Primo Técnico</title>
+<link rel="icon" href="data:,">
+<style>
+  /* =====================================================================
+     Primo Técnico · panel en vivo ("centro de control" del agente)
+     Estilo: Minimalism & Swiss + toques de vidrio claro (ui-ux-pro-max).
+     Tema claro y de alto contraste porque los proyectores deslavan los colores.
+     Movimiento con propósito: solo brilla la etapa activa, el medidor del
+     micrófono y los números que cambian. Todo respeta prefers-reduced-motion.
+     ===================================================================== */
+  :root {
+    /* Tokens de marca */
+    --color-primary: #7C3AED;
+    --color-primary-strong: #6D28D9;
+    --color-primary-ink: #5B21B6;
+    --color-primary-soft: #EDE9FE;
+    --color-primary-line: #C4B5FD;
+    --color-on-primary: #FFFFFF;
+    --color-secondary: #6366F1;
+    --color-secondary-ink: #3730A3;
+    --color-secondary-soft: #EEF2FF;
+    --color-background: #FAF5FF;
+    --color-foreground: #0F172A;
+    --color-card: #FFFFFF;
+    --color-muted: #F7F3FD;
+    --color-muted-foreground: #475569;
+    --color-subtle: #64748B;
+    --color-border: #EFE7FC;
+    --color-border-strong: #E4D9FA;
+    --color-ring: #7C3AED;
+    --color-slate: #475569;
+    --color-slate-soft: #F1F5F9;
+    --color-slate-line: #CBD5E1;
+
+    /* Colores de estado (solo con significado) */
+    --ok: #15803D;      --ok-bg: #F0FDF4;      --ok-border: #BBF7D0;     --ok-ink: #166534;
+    --warn: #B45309;    --warn-bg: #FFFBEB;    --warn-border: #FDE68A;   --warn-ink: #92400E;
+    --danger: #DC2626;  --danger-bg: #FEF2F2;  --danger-border: #FECACA; --danger-ink: #991B1B;
+
+    /* Colores de la traza (cada tipo de paso con su color y su ícono) */
+    --k-oido: #0284C7;
+    --k-llm: linear-gradient(90deg, #7C3AED, #C026D3);
+    --k-lectura: #6366F1;
+    --k-memoria: #9333EA;
+    --k-accion: #D97706;
+    --k-verif: #16A34A;
+
+    /* Tipografía (sin fuentes web: todo sale del sistema) */
+    --font-heading: "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
+    --font-body: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+    --font-mono: "Cascadia Mono", Consolas, "Courier New", monospace;
+
+    /* Espaciado (ritmo de 4/8 px) */
+    --s-1: 4px; --s-2: 8px; --s-3: 12px; --s-4: 16px; --s-5: 20px; --s-6: 24px; --s-8: 32px;
+
+    /* Forma y elevación */
+    --radius-sm: 8px; --radius-md: 12px; --radius-lg: 16px; --radius-pill: 999px;
+    --shadow-card: 0 1px 2px rgba(15, 23, 42, .05), 0 1px 3px rgba(76, 29, 149, .06);
+    --shadow-raised: 0 4px 12px rgba(15, 23, 42, .08), 0 2px 4px rgba(76, 29, 149, .06);
+    --shadow-toast: 0 12px 32px rgba(153, 27, 27, .30);
+    --glow-primary: 0 0 0 5px rgba(124, 58, 237, .16), 0 6px 22px rgba(124, 58, 237, .45);
+
+    /* Movimiento */
+    --dur-fast: 200ms; --dur-base: 250ms; --dur-slow: 500ms;
+    --ease-out: cubic-bezier(.2, .8, .2, 1);
+    --ease-back: cubic-bezier(.34, 1.56, .64, 1);
+
+    --topbar-h: 4rem;
+    --footer-h: 4.5rem;
+    --nodo: 42px;
+  }
+
+  /* Tamaño base que crece un poco en pantallas grandes: 17px a 1280, 19px a 1920. */
+  html { font-size: clamp(16px, calc(13px + 0.3125vw), 20px); }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body {
+    font-family: var(--font-body);
+    font-size: 1rem;
+    line-height: 1.45;
+    color: var(--color-foreground);
+    background:
+      radial-gradient(900px 420px at 0% 0%, rgba(124, 58, 237, .07), transparent 70%),
+      radial-gradient(800px 420px at 100% 0%, rgba(99, 102, 241, .07), transparent 70%),
+      var(--color-background);
+    display: grid;
+    grid-template-rows: var(--topbar-h) auto minmax(0, 1fr) var(--footer-h);
+    overflow: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+  /* Mientras llega el historial guardado no animamos nada */
+  body.replay *, body.replay *::before, body.replay *::after { animation: none !important; transition: none !important; }
+
+  h1, h2, h3 { font-family: var(--font-heading); margin: 0; letter-spacing: -0.01em; }
+  button, input { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+  :focus-visible { outline: 3px solid var(--color-ring); outline-offset: 2px; }
+  .sr-only {
+    position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+    overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+  }
+
+  svg.ico {
+    width: 1.25rem; height: 1.25rem; flex: none;
+    fill: none; stroke: currentColor; stroke-width: 2;
+    stroke-linecap: round; stroke-linejoin: round;
+  }
+
+  /* ============================ Barra superior ============================ */
+  .topbar {
+    display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    align-items: center; gap: var(--s-6);
+    padding: 0 var(--s-6);
+    background: rgba(255, 255, 255, .92);
+    border-bottom: 1px solid var(--color-border-strong);
+    position: relative; z-index: 20;
+  }
+  /* Línea que "escanea" mientras el agente trabaja */
+  .topbar::after {
+    content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px;
+    background: linear-gradient(90deg, transparent, var(--color-primary), #C026D3, var(--color-secondary), transparent);
+    background-size: 40% 100%; background-repeat: no-repeat;
+    opacity: 0; transition: opacity var(--dur-base);
+  }
+  body[data-estado="pensando"] .topbar::after,
+  body[data-estado="transcribiendo"] .topbar::after { opacity: 1; animation: escaneo 1.4s linear infinite; }
+  @keyframes escaneo { from { background-position: -40% 0; } to { background-position: 140% 0; } }
+
+  .brand { display: flex; align-items: center; gap: var(--s-3); min-width: 0; }
+  .brand-mark {
+    width: 44px; height: 44px; border-radius: var(--radius-md); flex: none;
+    background: linear-gradient(135deg, var(--color-primary), var(--color-secondary)); color: var(--color-on-primary);
+    display: grid; place-items: center;
+    box-shadow: 0 4px 12px rgba(124, 58, 237, .35);
+  }
+  .brand-mark svg.ico { width: 26px; height: 26px; }
+  .brand-text { min-width: 0; }
+  .brand h1 { font-size: 1.35rem; font-weight: 700; line-height: 1.1; letter-spacing: -0.02em; white-space: nowrap; }
+  .brand p { margin: 2px 0 0; font-size: .82rem; color: var(--color-muted-foreground); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  .top-center { display: flex; align-items: center; gap: var(--s-3); }
+
+  /* Pastilla grande de estado */
+  .status {
+    --nivel: 0;
+    display: flex; align-items: center; gap: var(--s-3);
+    height: 48px; padding: 0 var(--s-5) 0 6px; min-width: 15rem;
+    border-radius: var(--radius-pill);
+    border: 1.5px solid var(--color-slate-line);
+    background: var(--color-slate-soft); color: var(--color-foreground);
+    font-family: var(--font-heading); font-size: 1.12rem; font-weight: 650; letter-spacing: -0.01em;
+    transition: background-color var(--dur-base), border-color var(--dur-base), color var(--dur-base), box-shadow 90ms linear;
+  }
+  .status-icon {
+    width: 36px; height: 36px; border-radius: 50%; flex: none;
+    display: grid; place-items: center;
+    background: var(--color-slate); color: var(--color-on-primary);
+    transition: background-color var(--dur-base);
+  }
+  .status-icon svg.ico { width: 20px; height: 20px; }
+  .status-text { flex: 1; white-space: nowrap; }
+  .wave { display: none; align-items: center; gap: 3px; height: 24px; }
+  .wave span {
+    width: 4px; height: 100%; border-radius: 2px; background: currentColor;
+    transform-origin: center; transform: scaleY(.35);
+    animation: wave 1s ease-in-out infinite;
+  }
+  .wave span:nth-child(2) { animation-delay: -.85s; }
+  .wave span:nth-child(3) { animation-delay: -.7s; }
+  .wave span:nth-child(4) { animation-delay: -.55s; }
+  .wave span:nth-child(5) { animation-delay: -.4s; }
+  .wave span:nth-child(6) { animation-delay: -.25s; }
+  .wave span:nth-child(7) { animation-delay: -.1s; }
+  @keyframes wave { 0%, 100% { transform: scaleY(.3); } 50% { transform: scaleY(1); } }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  /* Medidor real del micrófono: las barras siguen el nivel que manda el agente */
+  .status.vivo .wave span { animation: none; transition: transform 90ms linear; }
+  .status.vivo { box-shadow: 0 0 0 calc(var(--nivel) * 9px) rgba(124, 58, 237, .16); }
+
+  .status[data-estado="escuchando"] { background: var(--color-primary-soft); border-color: var(--color-primary-line); color: var(--color-primary-ink); }
+  .status[data-estado="escuchando"] .status-icon { background: var(--color-primary); }
+  .status[data-estado="transcribiendo"] { background: var(--color-secondary-soft); border-color: #C7D2FE; color: var(--color-secondary-ink); }
+  .status[data-estado="transcribiendo"] .status-icon { background: var(--color-secondary); }
+  .status[data-estado="pensando"] { background: var(--warn-bg); border-color: var(--warn-border); color: var(--warn-ink); }
+  .status[data-estado="pensando"] .status-icon { background: var(--warn); }
+  .status[data-estado="pensando"] .status-icon svg { animation: spin 1s linear infinite; }
+  .status[data-estado="hablando"] { background: var(--ok-bg); border-color: var(--ok-border); color: var(--ok-ink); }
+  .status[data-estado="hablando"] .status-icon { background: var(--ok); }
+  .status[data-estado="escuchando"] .wave,
+  .status[data-estado="hablando"] .wave,
+  .status[data-estado="transcribiendo"] .wave { display: flex; }
+  .status[data-estado="transcribiendo"] .wave span { animation-duration: 1.6s; }
+
+  /* Chip del oído: con qué motor se transcribió y cuánto tardó */
+  .oido-chip {
+    display: flex; align-items: center; gap: 8px;
+    height: 40px; padding: 0 var(--s-3) 0 6px;
+    border-radius: var(--radius-pill);
+    background: var(--color-card); border: 1px solid #BAE6FD;
+    font-size: .86rem; color: var(--color-foreground); white-space: nowrap;
+    box-shadow: var(--shadow-card);
+  }
+  .oido-chip[hidden] { display: none; }
+  .oido-chip .oido-ico {
+    width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center;
+    background: #E0F2FE; color: #075985;
+  }
+  .oido-chip .oido-ico svg.ico { width: 16px; height: 16px; }
+  .oido-chip b { font-weight: 650; }
+  .oido-chip .oido-t { font-family: var(--font-mono); font-weight: 600; color: #075985; font-variant-numeric: tabular-nums; }
+  .oido-chip.local { border-color: var(--color-slate-line); }
+  .oido-chip.local .oido-ico { background: var(--color-slate-soft); color: var(--color-slate); }
+  .oido-chip.local .oido-t { color: var(--color-foreground); }
+  .oido-chip.sin { border-color: var(--warn-border); }
+  .oido-chip.sin .oido-ico { background: var(--warn-bg); color: var(--warn); }
+
+  .top-right { display: flex; align-items: center; justify-content: flex-end; gap: var(--s-4); min-width: 0; }
+  .llm-chip {
+    display: flex; align-items: center; gap: var(--s-2);
+    height: 44px; padding: 0 var(--s-3) 0 var(--s-2);
+    border-radius: var(--radius-md);
+    background: var(--color-muted); border: 1px solid var(--color-border-strong);
+    min-width: 0;
+    transition: background-color var(--dur-base), border-color var(--dur-base);
+  }
+  .llm-chip .llm-icon {
+    width: 30px; height: 30px; border-radius: var(--radius-sm); flex: none;
+    display: grid; place-items: center;
+    background: var(--color-primary); color: var(--color-on-primary);
+  }
+  .llm-chip .llm-icon svg.ico { width: 17px; height: 17px; }
+  .llm-text { display: flex; flex-direction: column; line-height: 1.1; min-width: 0; }
+  .llm-main { font-weight: 650; font-size: .95rem; white-space: nowrap; }
+  .llm-main b { font-variant-numeric: tabular-nums; font-weight: 700; color: var(--color-primary-ink); margin-left: 4px; }
+  .llm-sub { font-size: .72rem; color: var(--color-muted-foreground); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 11rem; font-family: var(--font-mono); }
+  .llm-chip.reglas { background: var(--color-slate-soft); border-color: var(--color-slate-line); }
+  .llm-chip.reglas .llm-icon { background: var(--color-slate); }
+  .llm-chip.reglas .llm-main b { color: var(--color-foreground); }
+  .llm-chip.lleno { background: var(--warn-bg); border-color: var(--warn-border); }
+  .llm-chip.lleno .llm-main b { color: var(--warn-ink); }
+
+  .hint { font-size: .88rem; color: var(--color-muted-foreground); white-space: nowrap; display: flex; align-items: center; gap: 6px; }
+  kbd {
+    font-family: var(--font-heading); font-weight: 700; font-size: .85rem; color: var(--color-foreground);
+    background: var(--color-card); border: 1px solid var(--color-slate-line); border-bottom-width: 3px;
+    border-radius: 6px; padding: 1px 8px; line-height: 1.4;
+  }
+
+  /* ============================ Aviso de bloqueo ============================ */
+  .toast {
+    position: fixed; top: calc(var(--topbar-h) + 12px); left: 50%; z-index: 30;
+    width: min(760px, calc(100vw - 48px));
+    display: flex; align-items: center; gap: var(--s-4);
+    padding: var(--s-3) var(--s-5) var(--s-3) var(--s-3);
+    background: var(--danger); color: var(--color-on-primary);
+    border-radius: var(--radius-lg); box-shadow: var(--shadow-toast);
+    opacity: 0; visibility: hidden; transform: translate(-50%, -10px);
+    transition: opacity var(--dur-base) var(--ease-out), transform var(--dur-base) var(--ease-out), visibility 0s linear var(--dur-base);
+  }
+  .toast.visible {
+    opacity: 1; visibility: visible; transform: translate(-50%, 0);
+    transition: opacity var(--dur-base) var(--ease-out), transform var(--dur-base) var(--ease-out), visibility 0s;
+  }
+  .toast-icon {
+    width: 48px; height: 48px; border-radius: var(--radius-md); flex: none;
+    display: grid; place-items: center; background: var(--color-card); color: var(--danger);
+  }
+  .toast-icon svg.ico { width: 28px; height: 28px; stroke-width: 2.2; }
+  .toast-title { font-family: var(--font-heading); font-size: 1.2rem; font-weight: 700; line-height: 1.25; }
+  .toast-msg { font-size: .95rem; margin-top: 2px; }
+
+  /* ============================ Banda: ciclo + telemetría ============================ */
+  .banda {
+    margin: 14px var(--s-6) 0;
+    display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: var(--s-5);
+    padding: 10px var(--s-5);
+    border-radius: var(--radius-lg);
+    border: 1px solid transparent;
+    background:
+      linear-gradient(var(--color-card), var(--color-card)) padding-box,
+      linear-gradient(100deg, #DDD6FE, #C7D2FE 50%, #E9D5FF) border-box;
+    box-shadow: var(--shadow-card), 0 10px 28px -16px rgba(124, 58, 237, .35);
+    position: relative; z-index: 1;
+  }
+  .ciclo-info { display: flex; flex-direction: column; gap: 1px; width: 9.6rem; min-width: 0; }
+  .kicker {
+    display: flex; align-items: center; gap: 6px;
+    font-size: .72rem; font-weight: 700; letter-spacing: .09em; text-transform: uppercase;
+    color: var(--color-primary-ink); white-space: nowrap;
+  }
+  .kicker svg.ico { width: 14px; height: 14px; }
+  .ciclo-estado { font-family: var(--font-heading); font-size: 1.05rem; font-weight: 700; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ciclo-sub { font-size: .8rem; color: var(--color-muted-foreground); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .banda[data-fase="bloqueado"] .ciclo-estado { color: var(--danger-ink); }
+  .banda[data-fase="espera"] .ciclo-estado { color: var(--warn-ink); }
+  .banda[data-fase="completo"] .ciclo-estado { color: var(--ok-ink); }
+
+  ol.ciclo { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); min-width: 0; }
+  .etapa { position: relative; display: flex; flex-direction: column; align-items: center; gap: 3px; min-width: 0; text-align: center; }
+  /* Conector entre etapas: gris, y se "llena" cuando el flujo pasa por ahí */
+  .etapa + .etapa::before,
+  .etapa + .etapa::after {
+    content: ""; position: absolute; top: calc(var(--nodo) / 2 - 1.5px); height: 3px; border-radius: 2px;
+    left: calc(-50% + var(--nodo) / 2 + 6px); right: calc(50% + var(--nodo) / 2 + 6px);
+  }
+  .etapa + .etapa::before { background: #E2E8F0; }
+  .etapa + .etapa::after {
+    background: linear-gradient(90deg, var(--color-primary-line), var(--color-primary));
+    transform: scaleX(0); transform-origin: left center;
+    transition: transform var(--dur-slow) var(--ease-out);
+  }
+  .etapa[data-flujo="lleno"]::after { transform: scaleX(1); }
+  .etapa[data-flujo="saltado"]::before { background: repeating-linear-gradient(90deg, #CBD5E1 0 6px, transparent 6px 11px); }
+
+  .nodo {
+    width: var(--nodo); height: var(--nodo); border-radius: 50%; flex: none;
+    display: grid; place-items: center; position: relative;
+    background: var(--color-card); border: 2px solid var(--color-slate-line); color: var(--color-subtle);
+    transition: background-color var(--dur-base), border-color var(--dur-base), color var(--dur-base), box-shadow var(--dur-base);
+  }
+  .nodo > svg.ico { width: 46%; height: 46%; }
+  .nodo .check {
+    position: absolute; right: -5px; bottom: -4px;
+    width: 19px; height: 19px; border-radius: 50%;
+    display: grid; place-items: center;
+    background: var(--ok); color: var(--color-on-primary); border: 2px solid var(--color-card);
+    transform: scale(0); transition: transform 350ms var(--ease-back);
+  }
+  .nodo .check svg.ico { width: 11px; height: 11px; stroke-width: 3.5; }
+  .etapa[data-estado="activa"] .nodo,
+  .etapa[data-estado="espera"] .nodo { background: var(--color-primary); border-color: var(--color-primary); color: var(--color-on-primary); box-shadow: var(--glow-primary); }
+  .etapa[data-estado="activa"] .nodo::before,
+  .etapa[data-estado="espera"] .nodo::before {
+    content: ""; position: absolute; inset: -3px; border-radius: 50%;
+    border: 2px solid var(--color-primary); animation: halo 1.6s var(--ease-out) infinite;
+  }
+  .etapa[data-estado="espera"] .nodo { background: var(--warn); border-color: var(--warn); box-shadow: 0 0 0 5px rgba(180, 83, 9, .15), 0 6px 22px rgba(180, 83, 9, .38); }
+  .etapa[data-estado="espera"] .nodo::before { border-color: var(--warn); }
+  @keyframes halo { from { transform: scale(1); opacity: .75; } to { transform: scale(1.7); opacity: 0; } }
+  .etapa[data-estado="hecha"] .nodo { background: var(--color-primary-soft); border-color: var(--color-primary-line); color: var(--color-primary-ink); }
+  .etapa[data-estado="hecha"] .nodo .check { transform: scale(1); }
+  .etapa[data-estado="error"] .nodo { background: var(--danger); border-color: var(--danger); color: var(--color-on-primary); box-shadow: 0 0 0 5px rgba(220, 38, 38, .14); }
+  .etapa[data-estado="omitida"] .nodo { border-style: dashed; background: transparent; color: #94A3B8; }
+  .etapa-nombre { font-size: .92rem; font-weight: 650; line-height: 1.2; color: var(--color-muted-foreground); white-space: nowrap; }
+  .etapa[data-estado="activa"] .etapa-nombre { color: var(--color-primary-ink); }
+  .etapa[data-estado="espera"] .etapa-nombre { color: var(--warn-ink); }
+  .etapa[data-estado="hecha"] .etapa-nombre { color: var(--color-foreground); }
+  .etapa[data-estado="error"] .etapa-nombre { color: var(--danger-ink); }
+  .etapa[data-estado="omitida"] .etapa-nombre { color: var(--color-subtle); font-weight: 500; }
+  .etapa-tiempo {
+    font-family: var(--font-mono); font-size: .76rem; line-height: 1.25; min-height: 1.25em;
+    color: var(--color-muted-foreground); font-variant-numeric: tabular-nums; white-space: nowrap;
+  }
+  .etapa[data-estado="activa"] .etapa-tiempo { color: var(--color-primary-ink); font-weight: 700; }
+  .etapa[data-estado="espera"] .etapa-tiempo { color: var(--warn-ink); font-weight: 700; }
+  .etapa[data-estado="error"] .etapa-tiempo { color: var(--danger-ink); font-weight: 700; }
+
+  /* Telemetría (procesador y RAM en vivo) */
+  .telemetria {
+    display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 4px var(--s-4);
+    width: 21rem; padding-left: var(--s-5); border-left: 1px solid var(--color-border-strong);
+  }
+  .cpu-figure { display: flex; flex-direction: column; min-width: 6.6rem; }
+  .cpu-value {
+    font-family: var(--font-heading); font-size: 2.55rem; font-weight: 700; line-height: 1;
+    letter-spacing: -0.03em; font-variant-numeric: tabular-nums;
+    transition: color var(--dur-base);
+  }
+  .cpu-value small { font-size: 1.15rem; font-weight: 600; margin-left: 2px; letter-spacing: 0; }
+  .cpu-value.alto { color: var(--danger); }
+  .cpu-value.bajo { color: var(--ok); }
+  .cpu-label { font-size: .78rem; font-weight: 600; color: var(--color-muted-foreground); margin-top: 3px; display: flex; align-items: center; gap: 6px; white-space: nowrap; }
+  .cpu-label .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--color-slate); flex: none; }
+  .cpu-label.alto .dot { background: var(--danger); }
+  .cpu-label.bajo .dot { background: var(--ok); }
+  .tele-graf { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+  .spark-wrap { position: relative; min-width: 0; }
+  #spark { display: block; width: 100%; height: 50px; }
+  .ram-row { display: grid; grid-template-columns: auto minmax(0, 1fr) 2.9rem; align-items: center; gap: var(--s-2); font-size: .8rem; }
+  .ram-row .ram-label { font-weight: 700; color: var(--color-muted-foreground); letter-spacing: .06em; text-transform: uppercase; font-size: .7rem; }
+  .ram-bar { height: 7px; border-radius: var(--radius-pill); background: var(--color-muted); border: 1px solid var(--color-border); overflow: hidden; }
+  .ram-fill { height: 100%; width: 0; border-radius: inherit; background: var(--color-secondary); transition: width 600ms var(--ease-out); }
+  .ram-value { text-align: right; font-weight: 650; font-variant-numeric: tabular-nums; }
+
+  /* ============================ Área principal ============================ */
+  main {
+    min-height: 0;
+    display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
+    gap: var(--s-4);
+    padding: 14px var(--s-6);
+  }
+  .card {
+    background: var(--color-card);
+    border: 1px solid var(--color-border-strong);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-card);
+    display: flex; flex-direction: column; min-height: 0; overflow: hidden;
+  }
+  .card-head {
+    display: flex; align-items: center; gap: var(--s-2);
+    padding: var(--s-3) var(--s-4);
+    border-bottom: 1px solid var(--color-border);
+    flex: none; min-height: 50px;
+  }
+  .card-head .head-icon {
+    width: 28px; height: 28px; border-radius: var(--radius-sm); flex: none;
+    display: grid; place-items: center;
+    background: var(--color-primary-soft); color: var(--color-primary-ink);
+  }
+  .card-head .head-icon svg.ico { width: 17px; height: 17px; }
+  .card-head h2 { font-size: 1rem; font-weight: 650; white-space: nowrap; }
+  .card-head .head-right { margin-left: auto; display: flex; align-items: center; gap: var(--s-2); font-size: .8rem; color: var(--color-muted-foreground); min-width: 0; }
+  .solo-ancho { display: none; }
+
+  .badge {
+    display: inline-flex; align-items: center; gap: 5px;
+    font-size: .76rem; font-weight: 650; line-height: 1;
+    padding: 5px 9px; border-radius: var(--radius-pill); white-space: nowrap;
+    border: 1px solid transparent;
+  }
+  .badge svg.ico { width: 13px; height: 13px; }
+  .badge.gemini { background: var(--color-primary-soft); color: var(--color-primary-ink); border-color: #DDD6FE; }
+  .badge.reglas { background: var(--color-slate-soft); color: var(--color-foreground); border-color: var(--color-slate-line); }
+  .total {
+    font-family: var(--font-mono); font-size: .82rem; font-weight: 700; color: var(--color-foreground);
+    font-variant-numeric: tabular-nums; white-space: nowrap;
+  }
+  .total span { font-family: var(--font-body); font-weight: 600; color: var(--color-muted-foreground); margin-right: 4px; }
+
+  .empty {
+    margin: auto; padding: var(--s-6) var(--s-5);
+    display: flex; flex-direction: column; align-items: center; gap: var(--s-3);
+    text-align: center; color: var(--color-muted-foreground); font-size: .95rem; max-width: 26rem;
+  }
+  .empty .empty-icon {
+    width: 48px; height: 48px; border-radius: 50%;
+    display: grid; place-items: center;
+    background: var(--color-muted); color: var(--color-primary); border: 1px solid var(--color-border);
+  }
+  .empty .empty-icon svg.ico { width: 24px; height: 24px; }
+
+  @keyframes enter { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+  .enter { animation: enter var(--dur-base) var(--ease-out); }
+
+  /* ============================ Conversación ============================ */
+  #col-chat { min-height: 0; }
+  #chat {
+    flex: 1; min-height: 0; overflow-y: auto;
+    padding: var(--s-5) var(--s-5) var(--s-4);
+    display: flex; flex-direction: column; gap: var(--s-4);
+  }
+  #chat .empty { font-size: 1.1rem; max-width: 30rem; }
+  #chat .empty .empty-icon { width: 64px; height: 64px; background: var(--color-primary-soft); }
+  #chat .empty .empty-icon svg.ico { width: 30px; height: 30px; }
+  #chat .empty strong { color: var(--color-foreground); font-weight: 650; }
+
+  .msg { display: flex; gap: var(--s-3); align-items: flex-end; max-width: 86%; }
+  .avatar {
+    width: 36px; height: 36px; border-radius: 50%; flex: none;
+    display: grid; place-items: center; color: var(--color-on-primary);
+  }
+  .avatar svg.ico { width: 19px; height: 19px; }
+  .msg-body { display: flex; flex-direction: column; min-width: 0; }
+  .msg-meta {
+    display: flex; align-items: center; gap: 6px;
+    font-size: .78rem; font-weight: 600; color: var(--color-muted-foreground);
+    margin: 0 4px 4px;
+  }
+  .msg-meta svg.ico { width: 14px; height: 14px; }
+  .msg-meta time { font-weight: 400; font-variant-numeric: tabular-nums; }
+  .bubble {
+    padding: 11px 16px; border-radius: 18px;
+    font-size: 1.15rem; line-height: 1.45;
+    white-space: pre-wrap; overflow-wrap: anywhere;
+  }
+  .msg.agente { align-self: flex-start; }
+  .msg.agente .avatar { background: linear-gradient(135deg, var(--color-primary), var(--color-secondary)); }
+  .msg.agente .bubble { background: var(--color-card); border: 1px solid var(--color-border-strong); border-bottom-left-radius: 6px; box-shadow: var(--shadow-card); }
+  .msg.usuario { align-self: flex-end; flex-direction: row-reverse; }
+  .msg.usuario .avatar { background: var(--color-slate); }
+  .msg.usuario .msg-body { align-items: flex-end; }
+  .msg.usuario .bubble { background: var(--color-primary); color: var(--color-on-primary); border-bottom-right-radius: 6px; }
+
+  /* Tarjeta del Verificador */
+  .verif {
+    align-self: stretch;
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--ok-border); border-left: 5px solid var(--ok);
+    background: var(--ok-bg);
+    padding: var(--s-4) var(--s-5);
+  }
+  .verif.mal { border-color: var(--danger-border); border-left-color: var(--danger); background: var(--danger-bg); }
+  .verif-head { display: flex; align-items: center; gap: var(--s-2); color: var(--ok-ink); flex-wrap: wrap; }
+  .verif.mal .verif-head { color: var(--danger-ink); }
+  .verif-head svg.ico { width: 26px; height: 26px; color: var(--ok); }
+  .verif.mal .verif-head svg.ico { color: var(--danger); }
+  .verif-head h3 { font-size: 1.05rem; font-weight: 700; }
+  .verif-ms {
+    font-family: var(--font-mono); font-size: .74rem; font-weight: 600;
+    padding: 3px 8px; border-radius: var(--radius-pill);
+    background: var(--color-card); border: 1px solid var(--ok-border); color: var(--color-muted-foreground);
+  }
+  .verif.mal .verif-ms { border-color: var(--danger-border); }
+  .verif-head time { margin-left: auto; font-size: .78rem; color: var(--color-muted-foreground); font-variant-numeric: tabular-nums; }
+  .verif-text { margin-top: 6px; font-size: 1.12rem; line-height: 1.45; overflow-wrap: anywhere; }
+  .metrics { display: flex; flex-wrap: wrap; gap: var(--s-3); margin-top: var(--s-3); }
+  .metric {
+    background: var(--color-card); border: 1px solid var(--ok-border); border-radius: var(--radius-md);
+    padding: var(--s-2) var(--s-4); min-width: 9rem;
+  }
+  .metric.con-barra { min-width: 13rem; flex: 1 1 13rem; max-width: 20rem; }
+  .verif.mal .metric { border-color: var(--danger-border); }
+  .metric-label { font-size: .74rem; font-weight: 650; text-transform: uppercase; letter-spacing: .06em; color: var(--color-muted-foreground); display: flex; align-items: center; gap: 8px; }
+  .metric-delta { margin-left: auto; text-transform: none; letter-spacing: 0; font-family: var(--font-mono); font-weight: 700; color: var(--color-foreground); }
+  .metric-values { display: flex; align-items: baseline; gap: var(--s-2); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .metric-before { font-size: 1.2rem; color: var(--color-muted-foreground); font-weight: 500; }
+  .metric-arrow { width: 18px; height: 18px; color: var(--color-muted-foreground); align-self: center; }
+  .metric-after { font-family: var(--font-heading); font-size: 1.6rem; font-weight: 700; color: var(--ok); letter-spacing: -0.01em; }
+  .verif.mal .metric-after { color: var(--danger); }
+  .mbars { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 3px var(--s-2); margin-top: 6px; }
+  .mbar-lbl { font-size: .7rem; font-weight: 600; color: var(--color-muted-foreground); }
+  .mbar-track { height: 7px; border-radius: var(--radius-pill); background: var(--color-slate-soft); overflow: hidden; }
+  .mbar-fill { height: 100%; border-radius: inherit; }
+  .mbar-fill.antes { background: repeating-linear-gradient(135deg, #94A3B8 0 4px, #CBD5E1 4px 8px); }
+  .mbar-fill.despues { background: var(--ok); transition: width 1100ms var(--ease-out); }
+  .verif.mal .mbar-fill.despues { background: var(--danger); }
+
+  .divider {
+    display: flex; align-items: center; gap: var(--s-3);
+    font-size: .76rem; font-weight: 650; text-transform: uppercase; letter-spacing: .08em;
+    color: var(--color-muted-foreground); margin: var(--s-1) 0;
+  }
+  .divider::before, .divider::after { content: ""; flex: 1; height: 1px; background: var(--color-border-strong); }
+
+  /* Tarjeta de permiso (anclada abajo de la conversación) */
+  .confirm {
+    display: none; flex: none;
+    margin: 0 var(--s-4) var(--s-4);
+    border: 1px solid var(--warn-border); border-left: 6px solid var(--warn);
+    border-radius: var(--radius-lg);
+    background: var(--warn-bg);
+    padding: var(--s-4) var(--s-5);
+    box-shadow: var(--shadow-raised);
+  }
+  .confirm.visible { display: block; animation: enter var(--dur-base) var(--ease-out), llamar 1.8s var(--ease-out) 1; }
+  @keyframes llamar { 0% { box-shadow: 0 0 0 0 rgba(180, 83, 9, .45), var(--shadow-raised); } 100% { box-shadow: 0 0 0 16px rgba(180, 83, 9, 0), var(--shadow-raised); } }
+  .confirm-head { display: flex; align-items: center; gap: var(--s-3); }
+  .confirm-head .confirm-icon {
+    width: 40px; height: 40px; border-radius: var(--radius-md); flex: none;
+    display: grid; place-items: center; background: var(--warn); color: var(--color-on-primary);
+  }
+  .confirm-head .confirm-icon svg.ico { width: 22px; height: 22px; }
+  .confirm-head h3 { font-size: 1.4rem; font-weight: 700; color: var(--color-foreground); line-height: 1.15; }
+  .confirm-head p { margin: 2px 0 0; font-size: .88rem; color: var(--warn-ink); }
+  .confirm ul { list-style: none; margin: var(--s-3) 0 var(--s-4); padding: 0; display: flex; flex-direction: column; gap: var(--s-2); }
+  .confirm li {
+    display: flex; align-items: center; gap: var(--s-3);
+    background: var(--color-card); border: 1px solid var(--warn-border); border-radius: var(--radius-md);
+    padding: var(--s-2) var(--s-3);
+  }
+  .confirm li .act-text { flex: 1; min-width: 0; font-size: 1.08rem; font-weight: 550; overflow-wrap: anywhere; }
+  .confirm li code { display: block; font-family: var(--font-mono); font-size: .76rem; color: var(--color-muted-foreground); font-weight: 400; }
+  /* Comando exacto (terminal con correa): la persona ve lo que se va a ejecutar */
+  .confirm li.con-comando { flex-direction: column; align-items: stretch; gap: var(--s-2); }
+  .confirm li.con-comando .act-fila { display: flex; align-items: center; gap: var(--s-3); }
+  .cmd-etq { font-size: .7rem; font-weight: 650; text-transform: uppercase; letter-spacing: .06em; color: var(--warn-ink); }
+  .cmd-exacto {
+    margin: 2px 0 0; padding: var(--s-2) var(--s-3); border-radius: var(--radius-md);
+    background: #0F172A; color: #E2E8F0; font-family: var(--font-mono); font-size: .86rem; line-height: 1.4;
+    white-space: pre-wrap; overflow-wrap: anywhere; max-height: 7.5em; overflow: auto;
+  }
+  .cmd-notas { display: flex; flex-wrap: wrap; gap: var(--s-2); align-items: center; }
+  .insignia-admin {
+    display: inline-flex; align-items: center; gap: 6px; padding: 4px 9px; border-radius: var(--radius-pill);
+    background: var(--danger-bg); color: var(--danger-ink); border: 1px solid var(--danger-border);
+    font-size: .8rem; font-weight: 650;
+  }
+  .insignia-admin svg.ico { width: 15px; height: 15px; }
+  .cmd-riesgo { font-size: .88rem; color: var(--warn-ink); font-weight: 550; }
+  .ev-salida { margin-top: 4px; }
+  .ev-salida summary { cursor: pointer; font-size: .76rem; font-weight: 600; color: var(--color-primary); }
+  .ev-salida pre {
+    margin: 4px 0 0; padding: 6px 8px; border-radius: 6px; background: var(--color-slate-soft);
+    font-family: var(--font-mono); font-size: .72rem; line-height: 1.35; white-space: pre-wrap; overflow-wrap: anywhere;
+    max-height: 11em; overflow: auto; color: var(--color-foreground);
+  }
+  .actions { display: flex; gap: var(--s-3); }
+  .btn {
+    min-height: 56px; padding: 0 var(--s-6);
+    border-radius: var(--radius-md); border: 1.5px solid transparent;
+    display: inline-flex; align-items: center; justify-content: center; gap: var(--s-2);
+    font-family: var(--font-heading); font-size: 1.2rem; font-weight: 700;
+    transition: background-color var(--dur-fast), border-color var(--dur-fast), box-shadow var(--dur-fast), transform 100ms;
+    touch-action: manipulation;
+  }
+  .btn svg.ico { width: 22px; height: 22px; stroke-width: 2.4; }
+  .btn:active { transform: scale(.98); }
+  .btn-primary { background: var(--color-primary); color: var(--color-on-primary); box-shadow: 0 2px 6px rgba(124, 58, 237, .35); }
+  .btn-primary:hover { background: var(--color-primary-strong); }
+  .btn-outline { background: var(--color-card); color: var(--color-foreground); border-color: var(--color-slate-line); }
+  .btn-outline:hover { background: var(--color-slate-soft); border-color: var(--color-slate); }
+  .btn:disabled { opacity: .45; cursor: not-allowed; box-shadow: none; }
+  .actions .btn-primary { flex: 2; }
+  .actions .btn-outline { flex: 1; }
+
+  /* Etiquetas de nivel (lectura, memoria, reversible, irreversible) */
+  .tag {
+    display: inline-flex; align-items: center; flex: none;
+    font-size: .7rem; font-weight: 650; text-transform: uppercase; letter-spacing: .05em; line-height: 1;
+    padding: 4px 7px; border-radius: 6px; white-space: nowrap;
+    background: var(--color-slate-soft); color: var(--color-slate); border: 1px solid var(--color-slate-line);
+  }
+  .tag.memoria { background: var(--color-secondary-soft); color: var(--color-secondary-ink); border-color: #C7D2FE; }
+  .tag.reversible { background: var(--warn-bg); color: var(--warn-ink); border-color: var(--warn-border); }
+  .tag.irreversible { background: var(--danger-bg); color: var(--danger-ink); border-color: var(--danger-border); }
+  .tag.comando { background: #0F172A; color: #E2E8F0; border-color: #0F172A; }
+
+  /* ============================ Columna derecha ============================ */
+  #col-der { min-height: 0; display: flex; flex-direction: column; gap: 14px; }
+
+  /* Traza del incidente (cascada de tiempos) */
+  #traza-card { flex: 1.2 1 0; min-height: 0; }
+  #traza-card .empty, #act-card .empty { padding: var(--s-4); flex-direction: row; text-align: left; max-width: none; margin: 0; }
+  #traza-card .empty .empty-icon, #act-card .empty .empty-icon { width: 40px; height: 40px; flex: none; }
+  #traza { flex: 1; min-height: 0; overflow-y: auto; padding: 4px var(--s-3) var(--s-2); }
+  .fase + .fase { margin-top: 2px; border-top: 1px dashed var(--color-border-strong); padding-top: 2px; }
+  .fase-head {
+    width: 100%; display: flex; align-items: center; gap: var(--s-2);
+    min-height: 30px; padding: 2px 6px; border: 0; border-radius: var(--radius-sm); background: none; text-align: left;
+    font-size: .72rem; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; color: var(--color-muted-foreground);
+  }
+  .fase-head:hover { background: var(--color-muted); }
+  .fase-head .chev { width: 15px; height: 15px; transition: transform var(--dur-fast); }
+  .fase-head[aria-expanded="false"] .chev { transform: rotate(-90deg); }
+  .fase-head .fase-n { font-weight: 600; letter-spacing: .02em; text-transform: none; color: var(--color-subtle); }
+  .fase-head .fase-total { margin-left: auto; font-family: var(--font-mono); font-size: .82rem; letter-spacing: 0; text-transform: none; color: var(--color-foreground); }
+  .fase-mini { position: relative; height: 10px; margin: 0 6px 6px 29px; border-radius: var(--radius-pill); background: var(--color-slate-soft); overflow: hidden; }
+  .fase-mini span { position: absolute; top: 0; bottom: 0; border-radius: var(--radius-pill); }
+
+  ol.filas { list-style: none; margin: 0; padding: 0; }
+  .fila {
+    display: grid; grid-template-columns: 24px minmax(0, 1.1fr) minmax(0, 1fr) 4.3rem;
+    align-items: center; gap: var(--s-3);
+    min-height: 31px; padding: 2px 6px; border-radius: var(--radius-sm);
+  }
+  .fila:hover { background: var(--color-muted); }
+  .fila-ico {
+    width: 24px; height: 24px; border-radius: 7px; display: grid; place-items: center;
+    background: var(--color-slate-soft); color: var(--color-slate);
+  }
+  .fila-ico svg.ico { width: 14px; height: 14px; }
+  .fila-txt { display: flex; flex-direction: column; min-width: 0; line-height: 1.2; }
+  .fila-nombre { font-size: .95rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .fila-sub { display: none; font-family: var(--font-mono); font-size: .7rem; color: var(--color-muted-foreground); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .fila-pista { position: relative; height: 10px; border-radius: var(--radius-pill); background: var(--color-slate-soft); overflow: hidden; }
+  .fila-barra {
+    position: absolute; top: 0; bottom: 0; border-radius: var(--radius-pill); background: var(--k, var(--color-primary));
+    transition: left var(--dur-slow) var(--ease-out), width var(--dur-slow) var(--ease-out);
+  }
+  .fila-marca { position: absolute; top: 1px; width: 8px; height: 8px; margin-left: -4px; border-radius: 50%; background: var(--k, var(--color-primary)); }
+  .fila-t { text-align: right; font-family: var(--font-mono); font-size: .84rem; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .fila.pendiente .fila-nombre { color: var(--color-muted-foreground); font-weight: 500; }
+  .fila.pendiente .fila-t, .fila.omitido .fila-t { color: var(--color-subtle); font-weight: 500; font-family: var(--font-body); font-size: .78rem; }
+  .fila.pendiente .fila-pista::after {
+    content: ""; position: absolute; inset: 0;
+    background: linear-gradient(90deg, transparent, rgba(124, 58, 237, .22), transparent);
+    background-size: 45% 100%; background-repeat: no-repeat;
+    animation: escaneo 1.3s linear infinite;
+  }
+  .fila.omitido .fila-nombre { color: var(--color-subtle); font-weight: 500; text-decoration: line-through; text-decoration-color: #CBD5E1; }
+  .k-oido    { --k: var(--k-oido); }
+  .k-llm     { --k: var(--k-llm); }
+  .k-lectura, .k-paso { --k: var(--k-lectura); }
+  .k-memoria { --k: var(--k-memoria); }
+  .k-accion  { --k: var(--k-accion); }
+  .k-verif   { --k: var(--k-verif); }
+  .k-guardia { --k: var(--danger); }
+  .fila.error { --k: var(--danger); }
+  .k-oido .fila-ico    { background: #E0F2FE; color: #075985; }
+  .k-llm .fila-ico     { background: #F3E8FF; color: #7E22CE; }
+  .k-lectura .fila-ico { background: var(--color-secondary-soft); color: var(--color-secondary-ink); }
+  .k-memoria .fila-ico { background: #F3E8FF; color: #6B21A8; }
+  .k-accion .fila-ico  { background: var(--warn-bg); color: var(--warn-ink); }
+  .k-verif .fila-ico   { background: var(--ok-bg); color: var(--ok-ink); }
+  .k-guardia .fila-ico { background: var(--danger); color: var(--color-on-primary); }
+  .k-guardia .fila-t   { color: var(--danger-ink); }
+  .fila.error .fila-ico { background: var(--danger-bg); color: var(--danger-ink); }
+
+  /* Guardia y actividad */
+  #act-card { flex: 1 1 0; min-height: 0; }
+  .contadores { margin-left: auto; display: flex; align-items: center; gap: 6px; min-width: 0; }
+  .cnt {
+    display: inline-flex; align-items: center; gap: 5px;
+    height: 30px; padding: 0 10px 0 7px; border-radius: var(--radius-pill);
+    font-size: .8rem; font-weight: 650; white-space: nowrap; border: 1px solid;
+  }
+  .cnt svg.ico { width: 15px; height: 15px; }
+  .cnt b { font-family: var(--font-heading); font-size: 1.02rem; font-weight: 800; font-variant-numeric: tabular-nums; display: inline-block; min-width: .7em; text-align: center; }
+  .cnt.permitido { background: var(--ok-bg); border-color: var(--ok-border); color: var(--ok-ink); }
+  .cnt.pide_permiso { background: var(--warn-bg); border-color: var(--warn-border); color: var(--warn-ink); }
+  .cnt.bloqueado { background: var(--danger-bg); border-color: var(--danger-border); color: var(--danger-ink); }
+  .cnt.cero { background: var(--color-slate-soft); border-color: var(--color-slate-line); color: var(--color-muted-foreground); }
+  .cnt.bump { animation: bump 600ms var(--ease-back); }
+  .cnt.bump b { animation: bumpNum 600ms var(--ease-back); }
+  @keyframes bump { 0% { box-shadow: 0 0 0 0 currentColor; } 40% { box-shadow: 0 0 0 4px transparent; transform: scale(1.08); } 100% { transform: none; } }
+  @keyframes bumpNum { 0% { transform: translateY(6px); opacity: .2; } 100% { transform: none; opacity: 1; } }
+
+  #actividad { flex: 1; min-height: 0; overflow-y: auto; list-style: none; margin: 0; padding: var(--s-2) var(--s-4) var(--s-3); }
+  .ev { display: grid; grid-template-columns: 32px minmax(0, 1fr); gap: 0 var(--s-3); padding: var(--s-2) 0; position: relative; }
+  .ev + .ev { border-top: 1px solid var(--color-border); }
+  .ev-icon {
+    width: 32px; height: 32px; border-radius: var(--radius-sm);
+    display: grid; place-items: center;
+    background: var(--color-slate-soft); color: var(--color-slate);
+  }
+  .ev-icon svg.ico { width: 18px; height: 18px; }
+  .ev-main { min-width: 0; }
+  .ev-row { display: flex; align-items: center; gap: var(--s-2); min-width: 0; }
+  .ev-title { font-weight: 650; font-size: .95rem; line-height: 1.3; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .ev-ms { flex: none; font-family: var(--font-mono); font-size: .72rem; font-weight: 600; color: var(--color-muted-foreground); }
+  .ev-time { margin-left: auto; font-size: .74rem; color: var(--color-muted-foreground); font-variant-numeric: tabular-nums; flex: none; }
+  .ev-detail { font-size: .86rem; color: var(--color-muted-foreground); line-height: 1.35; overflow-wrap: anywhere; margin-top: 1px; }
+  .ev-args { font-family: var(--font-mono); font-size: .72rem; color: var(--color-muted-foreground); overflow-wrap: anywhere; margin-top: 2px; }
+  .ev.memoria .ev-icon { background: var(--color-secondary-soft); color: var(--color-secondary-ink); }
+  .ev.accion .ev-icon { background: var(--color-primary-soft); color: var(--color-primary-ink); }
+  .ev.permitido .ev-icon { background: var(--ok-bg); color: var(--ok); border: 1px solid var(--ok-border); }
+  .ev.permitido .ev-title .who { color: var(--ok-ink); }
+  .ev.pide_permiso .ev-icon { background: var(--warn-bg); color: var(--warn); border: 1px solid var(--warn-border); }
+  .ev.pide_permiso .ev-title .who { color: var(--warn-ink); }
+  .ev.bloqueado { background: var(--danger-bg); border-radius: var(--radius-md); padding: var(--s-2); margin: 2px calc(-1 * var(--s-2)); border-top-color: transparent; }
+  .ev.bloqueado + .ev { border-top-color: transparent; }
+  .ev.bloqueado .ev-icon { background: var(--danger); color: var(--color-on-primary); }
+  .ev.bloqueado .ev-title .who { color: var(--danger-ink); }
+  .ev.bloqueado .ev-detail { color: var(--danger-ink); }
+
+  /* ============================ Barra inferior ============================ */
+  .bottombar {
+    display: flex; align-items: center; gap: var(--s-4);
+    padding: 0 var(--s-6);
+    background: rgba(255, 255, 255, .92); border-top: 1px solid var(--color-border-strong);
+  }
+  .conn {
+    display: flex; align-items: center; gap: var(--s-2); flex: none; width: 9.5rem;
+    font-size: .85rem; font-weight: 600; color: var(--warn-ink);
+  }
+  .conn .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--warn); flex: none; box-shadow: 0 0 0 4px var(--warn-bg); animation: blink 1.4s ease-in-out infinite; }
+  .conn.ok { color: var(--ok-ink); }
+  .conn.ok .dot { background: var(--ok); box-shadow: 0 0 0 4px #DCFCE7; animation: none; }
+  @keyframes blink { 50% { opacity: .35; } }
+  #form { flex: 1; display: flex; gap: var(--s-3); min-width: 0; }
+  .input-wrap { flex: 1; min-width: 0; position: relative; display: flex; align-items: center; }
+  .input-wrap svg.ico { position: absolute; left: 16px; color: var(--color-muted-foreground); pointer-events: none; }
+  #entrada {
+    width: 100%; height: 50px; padding: 0 var(--s-4) 0 48px;
+    font-size: 1.08rem;
+    border: 1.5px solid var(--color-border-strong); border-radius: var(--radius-md);
+    background: var(--color-muted); color: var(--color-foreground);
+    transition: border-color var(--dur-fast), box-shadow var(--dur-fast), background-color var(--dur-fast);
+  }
+  #entrada::placeholder { color: #64748B; }
+  #entrada:hover { border-color: #D4C4F7; }
+  #entrada:focus { outline: none; border-color: var(--color-primary); background: var(--color-card); box-shadow: 0 0 0 3px var(--color-primary-soft); }
+  #enviar { min-height: 50px; padding: 0 var(--s-5); font-size: 1.05rem; }
+
+  /* ============================ Scroll fino ============================ */
+  * { scrollbar-width: thin; scrollbar-color: #D4C4F7 transparent; }
+  ::-webkit-scrollbar { width: 8px; }
+  ::-webkit-scrollbar-thumb { background: #D4C4F7; border-radius: 8px; }
+
+  /* Pantallas anchas: más texto de apoyo */
+  @media (min-width: 1500px) {
+    .solo-ancho { display: inline; }
+  }
+  @media (max-width: 1499px) {
+    .hint .hint-largo { display: none; }
+  }
+  /* Pantallas altas: cada fila de la traza muestra también el detalle */
+  @media (min-height: 1000px) {
+    .fila-sub { display: block; }
+    .fila { min-height: 40px; }
+  }
+  /* Pantallas bajitas (1280x800, 1366x768): todo un poco más compacto */
+  @media (max-height: 860px) {
+    :root { --nodo: 36px; }
+    .banda { margin-top: 10px; padding: 7px var(--s-4); }
+    main { padding-top: 10px; padding-bottom: 10px; }
+    #col-der { gap: 10px; }
+    .cpu-value { font-size: 2.3rem; }
+    #spark { height: 44px; }
+    .card-head { min-height: 44px; padding-top: 8px; padding-bottom: 8px; }
+    .fila { min-height: 29px; }
+    #chat { padding-top: var(--s-4); gap: var(--s-3); }
+    .confirm { padding: var(--s-3) var(--s-4); margin-bottom: var(--s-3); }
+    .confirm-head h3 { font-size: 1.25rem; }
+    .confirm ul { margin: var(--s-2) 0 var(--s-3); }
+    .confirm li { padding: 6px var(--s-3); }
+    .btn { min-height: 50px; }
+    .ev { padding: 6px 0; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition-duration: 0ms !important; }
+    .wave span { transform: scaleY(.7); }
+    .etapa[data-estado="activa"] .nodo::before, .etapa[data-estado="espera"] .nodo::before { display: none; }
+  }
+</style>
+</head>
+<body class="replay" data-estado="listo">
+
+<!-- Íconos estilo Lucide (trazo 2 px, 24x24). Todo en línea: sin CDN ni imágenes. -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <symbol id="i-wrench" viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></symbol>
+  <symbol id="i-sparkles" viewBox="0 0 24 24"><path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3z"/><path d="M5 3v4M19 17v4M3 5h4M17 19h4"/></symbol>
+  <symbol id="i-mic" viewBox="0 0 24 24"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2M12 19v3"/></symbol>
+  <symbol id="i-loader" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-6.22-8.56"/></symbol>
+  <symbol id="i-volume" viewBox="0 0 24 24"><path d="M11 5 6 9H2v6h4l5 4z"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07M19.07 4.93a10 10 0 0 1 0 14.14"/></symbol>
+  <symbol id="i-audio-lines" viewBox="0 0 24 24"><path d="M2 10v3M6 6v11M10 3v18M14 8v7M18 5v13M22 10v3"/></symbol>
+  <symbol id="i-cpu" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6" rx="1"/><path d="M15 2v2M15 20v2M2 15h2M2 9h2M20 15h2M20 9h2M9 2v2M9 20v2"/></symbol>
+  <symbol id="i-list-checks" viewBox="0 0 24 24"><path d="m3 17 2 2 4-4M3 7l2 2 4-4M13 6h8M13 12h8M13 18h8"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/></symbol>
+  <symbol id="i-shield-check" viewBox="0 0 24 24"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></symbol>
+  <symbol id="i-shield-alert" viewBox="0 0 24 24"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="M12 8v4M12 16h.01"/></symbol>
+  <symbol id="i-shield-x" viewBox="0 0 24 24"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m14.5 9.5-5 5M9.5 9.5l5 5"/></symbol>
+  <symbol id="i-check-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></symbol>
+  <symbol id="i-x-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m15 9-6 6M9 9l6 6"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+  <symbol id="i-send" viewBox="0 0 24 24"><path d="M14.54 21.69a.5.5 0 0 0 .94-.03l6.5-19a.5.5 0 0 0-.64-.64l-19 6.5a.5.5 0 0 0-.02.94l7.93 3.18a2 2 0 0 1 1.11 1.11z"/><path d="m21.85 2.15-10.94 10.94"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></symbol>
+  <symbol id="i-bot" viewBox="0 0 24 24"><path d="M12 8V4H8"/><rect x="4" y="8" width="16" height="12" rx="2"/><path d="M2 14h2M20 14h2M15 13v2M9 13v2"/></symbol>
+  <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2.06 12.35a1 1 0 0 1 0-.7 10.75 10.75 0 0 1 19.88 0 1 1 0 0 1 0 .7 10.75 10.75 0 0 1-19.88 0"/><circle cx="12" cy="12" r="3"/></symbol>
+  <symbol id="i-history" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5M12 7v5l4 2"/></symbol>
+  <symbol id="i-message" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></symbol>
+  <symbol id="i-keyboard" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M6 8h.01M10 8h.01M14 8h.01M18 8h.01M8 12h.01M12 12h.01M16 12h.01M7 16h10"/></symbol>
+  <symbol id="i-zap" viewBox="0 0 24 24"><path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z"/></symbol>
+  <symbol id="i-route" viewBox="0 0 24 24"><circle cx="6" cy="19" r="3"/><path d="M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15"/><circle cx="18" cy="5" r="3"/></symbol>
+  <symbol id="i-activity" viewBox="0 0 24 24"><path d="M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2"/></symbol>
+  <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></symbol>
+  <symbol id="i-database" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14a9 3 0 0 0 18 0V5"/><path d="M3 12a9 3 0 0 0 18 0"/></symbol>
+  <symbol id="i-gauge" viewBox="0 0 24 24"><path d="m12 14 4-4"/><path d="M3.34 19a10 10 0 1 1 17.32 0"/></symbol>
+  <symbol id="i-chevron-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+  <symbol id="i-gantt" viewBox="0 0 24 24"><path d="M10 6h8M12 16h6M3 3v16a2 2 0 0 0 2 2h16M8 11h7"/></symbol>
+  <symbol id="i-orbit" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><circle cx="19" cy="5" r="2"/><circle cx="5" cy="19" r="2"/><path d="M10.4 21.9a10 10 0 0 0 9.94-15.98M13.6 2.1a10 10 0 0 0-9.94 15.98"/></symbol>
+</svg>
+
+<!-- ============================ Barra superior ============================ -->
+<header class="topbar">
+  <div class="brand">
+    <div class="brand-mark" aria-hidden="true"><svg class="ico"><use href="#i-wrench"/></svg></div>
+    <div class="brand-text">
+      <h1>Primo Técnico</h1>
+      <p>tu primo de Sistemas, por voz</p>
+    </div>
+  </div>
+
+  <div class="top-center">
+    <div id="pill" class="status" data-estado="listo" role="status" aria-live="polite" aria-atomic="true">
+      <span class="status-icon" aria-hidden="true"><svg class="ico"><use id="pill-ico" href="#i-check"/></svg></span>
+      <span id="pill-texto" class="status-text">Listo</span>
+      <span id="wave" class="wave" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span>
+    </div>
+    <div id="oido-chip" class="oido-chip" hidden>
+      <span class="oido-ico" aria-hidden="true"><svg class="ico"><use href="#i-audio-lines"/></svg></span>
+      <span><b id="oido-motor"></b> · <span id="oido-t" class="oido-t"></span></span>
+    </div>
+  </div>
+
+  <div class="top-right">
+    <div id="llm" class="llm-chip" title="Llamadas al modelo de lenguaje en este problema">
+      <span class="llm-icon" aria-hidden="true"><svg class="ico"><use id="llm-ico" href="#i-zap"/></svg></span>
+      <span class="llm-text">
+        <span class="llm-main"><span id="llm-nombre">Gemini</span><b id="llm-num">0</b></span>
+        <span id="llm-modelo" class="llm-sub">sin llamadas</span>
+      </span>
+    </div>
+    <div class="hint"><span class="hint-largo">Mantén</span> <kbd>F9</kbd> <span class="hint-largo">para</span> hablar</div>
+  </div>
+</header>
+
+<!-- ============================ Banda: ciclo del agente + telemetría ============================ -->
+<section id="banda" class="banda" data-fase="idle" aria-labelledby="t-ciclo">
+  <div class="ciclo-info">
+    <span id="t-ciclo" class="kicker"><svg class="ico" aria-hidden="true"><use href="#i-orbit"/></svg>Ciclo del agente</span>
+    <span id="ciclo-estado" class="ciclo-estado">Listo</span>
+    <span id="ciclo-sub" class="ciclo-sub">esperando a la tía</span>
+  </div>
+  <ol id="ciclo" class="ciclo" aria-label="Etapas del ciclo del agente"></ol>
+  <div class="telemetria" role="group" aria-labelledby="t-cpu">
+    <div class="cpu-figure">
+      <span id="t-cpu" class="kicker"><svg class="ico" aria-hidden="true"><use href="#i-cpu"/></svg>Procesador</span>
+      <div id="cpu-valor" class="cpu-value" aria-label="Uso del procesador">--<small>%</small></div>
+      <div id="cpu-label" class="cpu-label"><span class="dot"></span><span id="cpu-label-texto">Esperando datos</span></div>
+    </div>
+    <div class="tele-graf">
+      <div class="spark-wrap"><canvas id="spark" role="img" aria-label="Gráfica del uso del procesador en los últimos 60 segundos"></canvas></div>
+      <div class="ram-row">
+        <span class="ram-label">RAM</span>
+        <div class="ram-bar" role="progressbar" aria-label="Memoria RAM en uso" aria-valuemin="0" aria-valuemax="100" id="ram-bar"><div id="ram-fill" class="ram-fill"></div></div>
+        <span class="ram-value"><span id="ram-valor">--</span> %</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================ Área principal ============================ -->
+<main>
+  <!-- Conversación (con la tarjeta de permiso anclada abajo) -->
+  <section id="col-chat" class="card" aria-labelledby="t-chat">
+    <div class="card-head">
+      <span class="head-icon" aria-hidden="true"><svg class="ico"><use href="#i-message"/></svg></span>
+      <h2 id="t-chat">Conversación</h2>
+    </div>
+    <div id="chat" role="log" aria-live="polite" aria-relevant="additions"></div>
+
+    <div id="pendiente" class="confirm" role="region" aria-labelledby="pendiente-titulo" aria-live="assertive">
+      <div class="confirm-head">
+        <span class="confirm-icon" aria-hidden="true"><svg class="ico"><use href="#i-shield-alert"/></svg></span>
+        <div>
+          <h3 id="pendiente-titulo">¿Me das permiso?</h3>
+          <p>No hago cambios en tu compu sin que me digas que sí.</p>
+        </div>
+      </div>
+      <ul id="pendiente-lista"></ul>
+      <div class="actions">
+        <button id="btn-si" class="btn btn-primary" type="button"><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg>Sí, hazlo</button>
+        <button id="btn-no" class="btn btn-outline" type="button"><svg class="ico" aria-hidden="true"><use href="#i-x"/></svg>No</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Columna derecha: traza del incidente y Guardia -->
+  <section id="col-der">
+    <div id="traza-card" class="card" aria-labelledby="t-plan">
+      <div class="card-head">
+        <span class="head-icon" aria-hidden="true"><svg class="ico"><use href="#i-gantt"/></svg></span>
+        <h2 id="t-plan">Traza<span class="solo-ancho"> del incidente</span></h2>
+        <span class="head-right">
+          <span id="plan-origen"></span>
+          <span id="traza-total" class="total" title="Suma del tiempo de cada fase (sin contar lo que tardaste en contestar)"></span>
+        </span>
+      </div>
+      <div id="traza" aria-label="Pasos del incidente y cuánto tardó cada uno"></div>
+      <div id="plan-vacio" class="empty">
+        <span class="empty-icon" aria-hidden="true"><svg class="ico"><use href="#i-list-checks"/></svg></span>
+        <span>Cuando me cuentes el problema, aquí verás mi plan y cuánto tarda cada paso.</span>
+      </div>
+    </div>
+
+    <div id="act-card" class="card" aria-labelledby="t-act">
+      <div class="card-head">
+        <span class="head-icon" aria-hidden="true"><svg class="ico"><use href="#i-shield"/></svg></span>
+        <h2 id="t-act">Guardia<span class="solo-ancho"> y actividad</span></h2>
+        <div class="contadores" role="group" aria-label="Decisiones de la Guardia en esta sesión">
+          <span class="cnt permitido cero" title="Acciones que la Guardia permitió"><svg class="ico" aria-hidden="true"><use href="#i-shield-check"/></svg><b id="cnt-permitido">0</b>permitido</span>
+          <span class="cnt pide_permiso cero" title="Acciones en las que la Guardia pidió permiso"><svg class="ico" aria-hidden="true"><use href="#i-shield-alert"/></svg><b id="cnt-pide_permiso">0</b>pide permiso</span>
+          <span class="cnt bloqueado cero" title="Acciones que la Guardia bloqueó"><svg class="ico" aria-hidden="true"><use href="#i-shield-x"/></svg><b id="cnt-bloqueado">0</b>bloqueado</span>
+        </div>
+        <span id="cnt-anuncio" class="sr-only" role="status" aria-atomic="true"></span>
+      </div>
+      <div id="act-vacio" class="empty">
+        <span class="empty-icon" aria-hidden="true"><svg class="ico"><use href="#i-shield-check"/></svg></span>
+        <span>Aquí verás cada cosa que reviso y lo que la Guardia permite o bloquea.</span>
+      </div>
+      <ol id="actividad"></ol>
+    </div>
+  </section>
+</main>
+
+<!-- Aviso grande cuando la Guardia bloquea algo -->
+<div id="aviso" class="toast" role="alert">
+  <span class="toast-icon" aria-hidden="true"><svg class="ico"><use href="#i-shield-x"/></svg></span>
+  <div>
+    <div id="aviso-titulo" class="toast-title"></div>
+    <div id="aviso-motivo" class="toast-msg"></div>
+  </div>
+</div>
+
+<!-- ============================ Barra inferior ============================ -->
+<footer class="bottombar">
+  <div id="conexion" class="conn" role="status" aria-live="polite"><span class="dot" aria-hidden="true"></span><span id="conexion-texto">Conectando…</span></div>
+  <form id="form" autocomplete="off">
+    <label for="entrada" class="sr-only">Escribe tu problema</label>
+    <div class="input-wrap">
+      <svg class="ico" aria-hidden="true"><use href="#i-keyboard"/></svg>
+      <input id="entrada" type="text" placeholder="Escribe tu problema…" maxlength="500">
+    </div>
+    <button id="enviar" class="btn btn-primary" type="submit"><svg class="ico" aria-hidden="true"><use href="#i-send"/></svg>Enviar</button>
+  </form>
+</footer>
+
+<script>
+"use strict";
+/* Panel de Primo Técnico. Todo el texto dinámico se pone con textContent
+   (nunca innerHTML), así nada de lo que diga el agente o el usuario puede inyectar HTML. */
+
+const $ = (id) => document.getElementById(id);
+const SVG = "http://www.w3.org/2000/svg";
+const consultaMov = window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)") : null;
+const menosMov = () => !!(consultaMov && consultaMov.matches);
+let replay = true;   // true mientras llega el historial guardado
+
+function el(tag, clase, texto) {
+  const e = document.createElement(tag);
+  if (clase) e.className = clase;
+  if (texto !== undefined && texto !== null) e.textContent = String(texto);
+  return e;
+}
+function icono(nombre) {
+  const s = document.createElementNS(SVG, "svg");
+  s.setAttribute("class", "ico");
+  s.setAttribute("aria-hidden", "true");
+  const u = document.createElementNS(SVG, "use");
+  u.setAttribute("href", "#i-" + nombre);
+  s.appendChild(u);
+  return s;
+}
+function hora(ts) {
+  const d = (typeof ts === "number") ? new Date(ts * 1000) : new Date();
+  return d.toLocaleTimeString("es-MX", { hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false });
+}
+function horaEl(ts) { const t = el("time", null, hora(ts)); return t; }
+function recortar(t, n) { t = String(t); return t.length > n ? t.slice(0, n - 1) + "…" : t; }
+function humano(t) {
+  t = String(t).replace(/_/g, " ").trim();
+  return t.charAt(0).toUpperCase() + t.slice(1);
+}
+function normalizar(t) { return String(t).toLowerCase().trim().replace(/\s+/g, "_"); }
+function animar(nodo) { if (!replay) nodo.classList.add("enter"); return nodo; }
+function ahoraS() { return Date.now() / 1000; }
+function tsDe(m) { const t = Number(m && m.ts); return isFinite(t) && t > 0 ? t : ahoraS(); }
+function numero(v) { const n = Number(v); return (v === null || v === undefined || v === "" || !isFinite(n)) ? null : n; }
+function limitar(x, a, b) { return Math.max(a, Math.min(b, x)); }
+/* Duración legible: 12 ms · 340 ms · 1.2 s · 14 s · 1 min 5 s */
+function fmtDur(s) {
+  if (s === null || s === undefined || !isFinite(s)) return "";
+  if (s < 0) s = 0;
+  const ms = s * 1000;
+  if (ms < 1) return "<1 ms";
+  if (ms < 1000) return Math.round(ms) + " ms";
+  if (s < 10) return s.toFixed(1) + " s";
+  if (s < 60) return Math.round(s) + " s";
+  return Math.floor(s / 60) + " min " + Math.round(s % 60) + " s";
+}
+
+// Nombres amables de las herramientas del agente
+const NOMBRES = {
+  diagnosticar_rendimiento: "Medir rendimiento",
+  revisar_audio: "Revisar audio",
+  revisar_disco: "Revisar disco",
+  revisar_red: "Revisar internet",
+  historial_equipo: "Consultar historial",
+  buscar_ficha: "Buscar ficha de soporte",
+  cerrar_proceso: "Cerrar programa",
+  ajustar_audio: "Ajustar audio",
+  quitar_silencio: "Quitar silencio",
+  limpiar_temporales: "Limpiar temporales",
+  avisar_al_primo: "Avisar al primo",
+  borrar_carpeta: "Borrar carpeta",
+  revisar_pantalla: "Revisar pantalla",
+  ajustar_brillo: "Ajustar brillo",
+  reparar_dns: "Reparar internet (DNS)",
+  abrir_configuracion: "Abrir Configuración",
+  tomar_captura: "Tomar captura",
+  ejecutar_comando: "Ejecutar un comando",
+};
+// Nivel de cada herramienta (por si un evento no lo trae)
+const NIVEL_HERR = {
+  diagnosticar_rendimiento: "lectura", revisar_audio: "lectura", revisar_disco: "lectura",
+  revisar_red: "lectura", buscar_ficha: "lectura", historial_equipo: "memoria",
+  cerrar_proceso: "irreversible", ajustar_audio: "reversible", quitar_silencio: "reversible",
+  limpiar_temporales: "reversible", avisar_al_primo: "irreversible",
+  revisar_pantalla: "lectura", ajustar_brillo: "reversible", reparar_dns: "reversible",
+  abrir_configuracion: "lectura", tomar_captura: "reversible", ejecutar_comando: "comando",
+};
+const NIVELES = { lectura: "Lectura", reversible: "Reversible", irreversible: "Irreversible", memoria: "Memoria", comando: "Comando" };
+function esCodigo(t) { return /^[a-z0-9_]+$/i.test(t) && t.includes("_"); }
+function nombreAmable(t) {
+  t = String(t || "");
+  if (NOMBRES[t]) return NOMBRES[t];
+  return esCodigo(t) ? humano(t) : t.charAt(0).toUpperCase() + t.slice(1);
+}
+function tagNivel(nivel) {
+  if (!nivel) return null;
+  return el("span", "tag " + (NIVELES[nivel] ? nivel : ""), NIVELES[nivel] || nivel);
+}
+function esAccion(nivel) { return nivel === "reversible" || nivel === "irreversible" || nivel === "comando"; }
+// Motor del oído en palabras: "gemini-3.5-flash-lite" -> "Gemini Flash-Lite", "whisper-small" -> "Whisper local"
+function motorAmable(m) {
+  m = String(m || "");
+  if (!m || m === "-") return "Sin voz";
+  if (/whisper/i.test(m)) return "Whisper local";
+  if (/flash-lite/i.test(m)) return "Gemini Flash-Lite";
+  if (/gemini/i.test(m)) return "Gemini";
+  return m;
+}
+
+/* ======================= Estado (pastilla grande) ======================= */
+const ESTADOS = {
+  listo:          { ico: "check",       texto: "Listo" },
+  escuchando:     { ico: "mic",         texto: "Escuchando…" },
+  transcribiendo: { ico: "audio-lines", texto: "Transcribiendo…" },
+  pensando:       { ico: "loader",      texto: "Pensando…" },
+  hablando:       { ico: "volume",      texto: "Hablando…" },
+};
+function ponerEstado(estado) {
+  const info = ESTADOS[estado] || { ico: "check", texto: humano(estado || "listo") };
+  const clave = ESTADOS[estado] ? estado : "listo";
+  $("pill").dataset.estado = clave;
+  document.body.dataset.estado = clave;
+  $("pill-ico").setAttribute("href", "#i-" + info.ico);
+  $("pill-texto").textContent = info.texto;
+  if (clave !== "escuchando") apagarMic();
+}
+
+/* ======================= Micrófono en vivo y chip del oído ======================= */
+const barrasMic = Array.from($("wave").children);
+const nivelesMic = barrasMic.map(() => 0);
+let micTimer = null;
+function ponerMic(m) {
+  const pill = $("pill");
+  if (pill.dataset.estado !== "escuchando") return;
+  const x = limitar(Number(m.nivel) || 0, 0, 1);
+  nivelesMic.push(x); nivelesMic.shift();
+  pill.classList.add("vivo");
+  pill.style.setProperty("--nivel", x.toFixed(3));
+  barrasMic.forEach((b, i) => { b.style.transform = "scaleY(" + Math.max(0.14, nivelesMic[i]).toFixed(3) + ")"; });
+  clearTimeout(micTimer);
+  micTimer = setTimeout(apagarMic, 700);   // si dejan de llegar niveles, vuelve la onda animada
+}
+function apagarMic() {
+  clearTimeout(micTimer);
+  const pill = $("pill");
+  pill.classList.remove("vivo");
+  pill.style.removeProperty("--nivel");
+  barrasMic.forEach((b) => { b.style.transform = ""; });
+  nivelesMic.fill(0);
+}
+let oidoBuffer = null;     // último "oido" que todavía no se pega a un mensaje de la tía
+function ponerOido(m) {
+  const chip = $("oido-chip");
+  const motor = String(m.motor || "");
+  const seg = numero(m.segundos);
+  const audio = numero(m.audio_s);
+  chip.classList.toggle("local", /whisper/i.test(motor));
+  chip.classList.toggle("sin", !motor || motor === "-");
+  $("oido-motor").textContent = motorAmable(motor);
+  $("oido-t").textContent = seg !== null ? fmtDur(seg) : "";
+  chip.title = (motor && motor !== "-" ? "Transcribió con " + motor : "No se oyó nada") +
+    (audio !== null ? " · " + audio + " s de audio" : "") + (seg !== null ? " · tardó " + fmtDur(seg) : "");
+  chip.hidden = false;
+  chip.classList.remove("enter"); void chip.offsetWidth; animar(chip);
+  oidoBuffer = { motor, segundos: seg, audio_s: audio, t: tsDe(m) };
+}
+function filaOido(o, fase) {
+  if (!o) return;
+  agregarFila({
+    tipo: "oido", ico: "audio-lines", nombre: "Oído · " + motorAmable(o.motor),
+    sub: o.audio_s !== null && o.audio_s !== undefined ? o.audio_s + " s de audio" : "",
+    ms: o.segundos !== null && o.segundos !== undefined ? o.segundos * 1000 : null, fin: o.t,
+  }, fase);
+}
+
+/* ======================= Conversación ======================= */
+const chat = $("chat");
+let chatAbajo = true;    // ¿el usuario está viendo lo último?
+function bajarChat() { chat.scrollTop = chat.scrollHeight; chatAbajo = true; }
+chat.addEventListener("scroll", () => { chatAbajo = chat.scrollHeight - chat.scrollTop - chat.clientHeight < 40; });
+// Si cambia el tamaño (ventana, tarjeta de permiso), seguimos pegados abajo.
+if (window.ResizeObserver) new ResizeObserver(() => { if (chatAbajo) chat.scrollTop = chat.scrollHeight; }).observe(chat);
+function chatVacio() {
+  chat.replaceChildren();
+  const v = el("div", "empty");
+  v.id = "chat-vacio";
+  const ic = el("span", "empty-icon"); ic.appendChild(icono("mic")); v.appendChild(ic);
+  const t = el("div");
+  t.appendChild(document.createTextNode("Mantén "));
+  t.appendChild(el("kbd", null, "F9"));
+  t.appendChild(document.createTextNode(" y cuéntale a Primo qué le pasa a tu compu."));
+  v.appendChild(t);
+  v.appendChild(el("div", null, "También puedes escribirlo abajo."));
+  chat.appendChild(v);
+}
+function quitarVacioChat() { const v = $("chat-vacio"); if (v) v.remove(); }
+
+function burbuja(clase, avatarIco, quien, viaIco, texto, ts) {
+  quitarVacioChat();
+  const m = animar(el("div", "msg " + clase));
+  const av = el("span", "avatar"); av.setAttribute("aria-hidden", "true"); av.appendChild(icono(avatarIco));
+  m.appendChild(av);
+  const body = el("div", "msg-body");
+  const meta = el("div", "msg-meta");
+  if (viaIco) meta.appendChild(icono(viaIco));
+  meta.appendChild(el("span", null, quien));
+  meta.appendChild(horaEl(ts));
+  body.appendChild(meta);
+  body.appendChild(el("div", "bubble", texto));
+  m.appendChild(body);
+  chat.appendChild(m);
+  bajarChat();
+}
+function mensajeUsuario(texto, via, ts) {
+  const porTexto = via === "texto";
+  burbuja("usuario", "user", porTexto ? "La tía · por texto" : "La tía · por voz", porTexto ? "keyboard" : "mic", texto, ts);
+}
+function mensajeAgente(texto, ts) { burbuja("agente", "bot", "Primo Técnico", null, texto, ts); }
+
+// Verificador: valores antes → después. Los objetos anidados (p. ej. audio) se aplanan.
+const ETIQUETAS = {
+  cpu: "CPU", ram: "RAM", silenciado: "Silencio", volumen: "Volumen", disco: "Disco",
+  musica_silenciada: "Música en silencio",
+  temporales_mb: "Temporales", temp_mb: "Temporales",
+  brillo: "Brillo", internet: "Internet", dns: "Páginas (DNS)", latencia_ms: "Respuesta (ms)",
+  configuracion_abierta: "Configuración abierta", captura_kb: "Captura (KB)",
+  comprobacion: "Comprobación", comprobacion_1: "Comprobación 1", comprobacion_2: "Comprobación 2",
+  libre_gb: "Libre (GB)",
+};
+const ES_PORCENTAJE = /^(cpu|ram|volumen|disco|memoria|bateria|brillo)/i;
+const ES_MB = /(^|_)mb$/i;
+function etiqueta(k) { return ETIQUETAS[String(k).toLowerCase()] || humano(k); }
+function valorBonito(k, v) {
+  if (v === true) return "sí";
+  if (v === false) return "no";
+  if (v === null || v === undefined) return "—";
+  if (typeof v === "number") {
+    const n = Math.abs(v) >= 10 ? Math.round(v) : Math.round(v * 10) / 10;
+    if (ES_PORCENTAJE.test(k)) return n + " %";
+    if (ES_MB.test(k)) return n + " MB";
+    return String(n);
+  }
+  if (typeof v === "object") return recortar(JSON.stringify(v), 30);
+  return recortar(v, 30);
+}
+function aplanar(obj) {
+  const out = {};
+  if (!obj || typeof obj !== "object") return out;
+  for (const [k, v] of Object.entries(obj)) {
+    if (v && typeof v === "object" && !Array.isArray(v)) {
+      for (const [k2, v2] of Object.entries(v)) out[k2] = v2;
+    } else out[k] = v;
+  }
+  return out;
+}
+/* Cuenta animada de un número (de "desde" a "hasta"). Sin animación en el historial o con movimiento reducido. */
+function contarHasta(nodo, desde, hasta, fmt, dur, retraso) {
+  if (replay || menosMov() || desde === hasta) { nodo.textContent = fmt(hasta); return; }
+  nodo.textContent = fmt(desde);
+  setTimeout(() => {
+    const t0 = performance.now();
+    const paso = (ahora) => {
+      const p = limitar((ahora - t0) / dur, 0, 1);
+      const e = 1 - Math.pow(1 - p, 3);
+      nodo.textContent = fmt(desde + (hasta - desde) * e);
+      if (p < 1) requestAnimationFrame(paso);
+    };
+    requestAnimationFrame(paso);
+  }, retraso || 0);
+}
+function mensajeVerificador(ok, texto, antes, despues, ts, ms) {
+  quitarVacioChat();
+  antes = aplanar(antes);
+  despues = aplanar(despues);
+  const c = animar(el("div", "verif" + (ok ? "" : " mal")));
+  const head = el("div", "verif-head");
+  head.appendChild(icono(ok ? "check-circle" : "x-circle"));
+  head.appendChild(el("h3", null, ok ? "Verificador · comprobado" : "Verificador · no quedó"));
+  if (ms !== null && ms !== undefined) head.appendChild(el("span", "verif-ms", "midió en " + fmtDur(ms / 1000)));
+  head.appendChild(horaEl(ts));
+  c.appendChild(head);
+  if (texto) c.appendChild(el("div", "verif-text", texto));
+
+  const llaves = [...new Set([...Object.keys(antes), ...Object.keys(despues)])]
+    .filter((k) => antes[k] !== undefined || despues[k] !== undefined);
+  const barras = [];
+  if (llaves.length) {
+    const fila = el("div", "metrics");
+    for (const k of llaves) {
+      const a = antes[k], d = despues[k];
+      const numericos = typeof a === "number" && typeof d === "number";
+      const conBarra = numericos && ES_PORCENTAJE.test(k);
+      const m = el("div", "metric" + (conBarra ? " con-barra" : ""));
+      m.setAttribute("role", "group");
+      m.setAttribute("aria-label", etiqueta(k) + ": antes " + valorBonito(k, a) + ", después " + valorBonito(k, d));
+      const lab = el("div", "metric-label", etiqueta(k));
+      lab.setAttribute("aria-hidden", "true");
+      if (numericos && Math.round(d - a) !== 0) {
+        const delta = Math.round(d - a);
+        const unidad = ES_PORCENTAJE.test(k) ? " pts" : ES_MB.test(k) ? " MB" : "";
+        lab.appendChild(el("span", "metric-delta", (delta > 0 ? "+" : "−") + Math.abs(delta) + unidad));
+      }
+      m.appendChild(lab);
+      const vals = el("div", "metric-values");
+      vals.setAttribute("aria-hidden", "true");
+      vals.appendChild(el("span", "metric-before", valorBonito(k, a)));
+      const fl = icono("arrow-right"); fl.setAttribute("class", "ico metric-arrow"); vals.appendChild(fl);
+      const despuesEl = el("span", "metric-after");
+      vals.appendChild(despuesEl);
+      m.appendChild(vals);
+      if (numericos) contarHasta(despuesEl, a, d, (v) => valorBonito(k, v), 1200, 250);
+      else despuesEl.textContent = valorBonito(k, d);
+      if (conBarra) {
+        const mb = el("div", "mbars");
+        mb.setAttribute("aria-hidden", "true");
+        const pa = limitar(a, 0, 100), pd = limitar(d, 0, 100);
+        mb.appendChild(el("span", "mbar-lbl", "antes"));
+        const t1 = el("div", "mbar-track"); const f1 = el("div", "mbar-fill antes"); f1.style.width = pa + "%"; t1.appendChild(f1); mb.appendChild(t1);
+        mb.appendChild(el("span", "mbar-lbl", "después"));
+        const t2 = el("div", "mbar-track"); const f2 = el("div", "mbar-fill despues"); t2.appendChild(f2); mb.appendChild(t2);
+        if (replay || menosMov()) f2.style.width = pd + "%";
+        else { f2.style.width = pa + "%"; barras.push([f2, pd]); }
+        m.appendChild(mb);
+      }
+      fila.appendChild(m);
+    }
+    c.appendChild(fila);
+  }
+  chat.appendChild(c);
+  bajarChat();
+  if (barras.length) setTimeout(() => barras.forEach(([f, w]) => { f.style.width = w + "%"; }), 260);
+}
+function separador(texto) {
+  if ($("chat-vacio")) return;      // si no hay conversación, no hace falta
+  chat.appendChild(el("div", "divider", texto));
+  bajarChat();
+}
+
+/* ======================= Ciclo del agente ======================= */
+const ETAPAS = [
+  { nombre: "Oír",          ico: "mic",         activa: "Escuchando…" },
+  { nombre: "Planear",      ico: "list-checks", activa: "Planeando…" },
+  { nombre: "Diagnosticar", ico: "activity",    activa: "Diagnosticando…" },
+  { nombre: "Guardia",      ico: "shield",      activa: "Revisando permisos…" },
+  { nombre: "Actuar",       ico: "wrench",      activa: "Arreglando…" },
+  { nombre: "Verificar",    ico: "gauge",       activa: "Verificando…" },
+  { nombre: "Recordar",     ico: "database",    activa: "Guardando…" },
+];
+const OIR = 0, PLANEAR = 1, DIAG = 2, GUARDIA = 3, ACTUAR = 4, VERIFICAR = 5, RECORDAR = 6;
+const nodosCiclo = [];
+let ciclo = null;
+let cicloTimer = null;
+function etapaVacia() { return { estado: "idle", inicio: null, fin: null, nota: "" }; }
+function construirCiclo() {
+  const ol = $("ciclo");
+  ETAPAS.forEach((e) => {
+    const li = el("li", "etapa");
+    li.dataset.estado = "idle";
+    const nodo = el("span", "nodo"); nodo.setAttribute("aria-hidden", "true");
+    nodo.appendChild(icono(e.ico));
+    const ck = el("span", "check"); ck.appendChild(icono("check")); nodo.appendChild(ck);
+    li.appendChild(nodo);
+    li.appendChild(el("span", "etapa-nombre", e.nombre));
+    const t = el("span", "etapa-tiempo"); t.setAttribute("aria-hidden", "true");
+    li.appendChild(t);
+    const sr = el("span", "sr-only");
+    li.appendChild(sr);
+    ol.appendChild(li);
+    nodosCiclo.push({ li, t, sr });
+  });
+}
+function cicloNuevo(t) {
+  ciclo = { etapas: ETAPAS.map(etapaVacia), vuelta: 1, t0: t, cerrado: false };
+}
+function cicloReiniciar() { ciclo = null; pintarCiclo(); }
+function maxIdx() { let m = -1; if (ciclo) ciclo.etapas.forEach((e, i) => { if (e.estado !== "idle") m = i; }); return m; }
+function idxActiva() { return ciclo ? ciclo.etapas.findIndex((e) => e.estado === "activa") : -1; }
+function estadoDe(i) { return ciclo ? ciclo.etapas[i].estado : "idle"; }
+/* ¿Se actuó en esta vuelta? (en la vuelta 2, el Actuar palomeado es de la vuelta anterior) */
+function actuoEnEstaVuelta() {
+  if (!ciclo) return false;
+  const a = ciclo.etapas[ACTUAR], g = ciclo.etapas[GUARDIA];
+  if (a.estado !== "activa" && a.estado !== "hecha") return false;
+  return ciclo.vuelta <= 1 || g.inicio === null || a.inicio === null || a.inicio >= g.inicio;
+}
+/* Pone la etapa i como activa. Las anteriores activas quedan hechas; las que nunca
+   corrieron quedan "omitidas". No se retrocede (salvo una vuelta nueva con forzar). */
+function activar(i, t, forzar) {
+  if (!ciclo) cicloNuevo(t);
+  const e = ciclo.etapas[i];
+  if (e.estado === "activa") return true;
+  if (!forzar && i <= maxIdx()) return false;
+  ciclo.cerrado = false;
+  for (let k = 0; k < i; k++) {
+    const x = ciclo.etapas[k];
+    if (x.estado === "activa") { x.estado = "hecha"; x.fin = Math.max(t, x.inicio); }
+    else if (x.estado === "idle") x.estado = "omitida";
+  }
+  if (forzar) for (let k = i + 1; k < ETAPAS.length; k++) ciclo.etapas[k] = etapaVacia();
+  Object.assign(e, { estado: "activa", inicio: t, fin: null, nota: "" });
+  return true;
+}
+function terminar(i, t, estado, nota) {
+  if (!ciclo) cicloNuevo(t);
+  const e = ciclo.etapas[i];
+  if (e.inicio === null) e.inicio = t;
+  e.estado = estado || "hecha";
+  e.fin = Math.max(t, e.inicio);
+  if (nota !== undefined) e.nota = nota;
+}
+function cerrarCiclo(t) {
+  if (!ciclo) return;
+  const i = idxActiva();
+  if (i >= 0) terminar(i, t);
+  ciclo.cerrado = true;
+}
+function srEtapa(e, nombre, txt) {
+  const est = { idle: "pendiente", activa: "en curso", hecha: "hecha", omitida: "no hizo falta", error: "con problema", espera: "esperando permiso" }[e] || e;
+  return nombre + ": " + est + (txt && e !== "omitida" ? " (" + txt + ")" : "");
+}
+function pintarCiclo() {
+  const ahora = ahoraS();
+  let corriendo = false;
+  const banda = $("banda");
+  ETAPAS.forEach((info, i) => {
+    const n = nodosCiclo[i];
+    const e = ciclo ? ciclo.etapas[i] : etapaVacia();
+    const vis = (e.estado === "activa" && e.nota === "espera") ? "espera" : e.estado;
+    if (n.li.dataset.estado !== vis) n.li.dataset.estado = vis;
+    let flujo = "";
+    if (i > 0 && ciclo) {
+      const prev = ciclo.etapas[i - 1].estado;
+      if (prev === "omitida" || e.estado === "omitida") flujo = "saltado";
+      else if ((prev === "hecha" || prev === "error") && e.estado !== "idle") flujo = "lleno";
+    }
+    if (n.li.dataset.flujo !== flujo) n.li.dataset.flujo = flujo;
+    let txt = "";
+    if (vis === "espera") txt = "esperando…";
+    else if (e.estado === "activa") { txt = fmtDur(Math.max(0, ahora - e.inicio)); corriendo = true; }
+    else if (e.estado === "hecha" || e.estado === "error") txt = e.nota || fmtDur(e.fin - e.inicio);
+    else if (e.estado === "omitida") txt = "—";
+    if (n.t.textContent !== txt) n.t.textContent = txt;
+    const sr = srEtapa(vis, info.nombre, txt);
+    if (n.sr.textContent !== sr) n.sr.textContent = sr;
+  });
+
+  // Resumen a la izquierda de la banda
+  let fase = "idle", estado = "Listo", sub = "esperando a la tía";
+  if (ciclo) {
+    const ia = idxActiva();
+    const ultimoFin = Math.max(...ciclo.etapas.map((e) => e.fin || 0), ciclo.t0);
+    const vuelta = ciclo.vuelta > 1 ? "vuelta " + ciclo.vuelta + " · " : "";
+    if (ia >= 0) {
+      const e = ciclo.etapas[ia];
+      if (e.nota === "espera") { fase = "espera"; estado = "Esperando permiso"; }
+      else { fase = "activo"; estado = ETAPAS[ia].activa; }
+      sub = vuelta + fmtDur(Math.max(0, ahora - ciclo.t0)) + " en curso";
+    } else if (ciclo.etapas[GUARDIA].estado === "error") {
+      fase = "bloqueado"; estado = "Bloqueado"; sub = vuelta + "la Guardia lo detuvo";
+    } else if (ciclo.etapas[RECORDAR].estado === "hecha") {
+      fase = "completo"; estado = "Ciclo completo"; sub = vuelta + "en " + fmtDur(ultimoFin - ciclo.t0);
+    } else if (maxIdx() >= 0) {
+      fase = "completo"; estado = "Respondido"; sub = vuelta + "en " + fmtDur(ultimoFin - ciclo.t0);
+    }
+  }
+  if (banda.dataset.fase !== fase) banda.dataset.fase = fase;
+  if ($("ciclo-estado").textContent !== estado) $("ciclo-estado").textContent = estado;
+  if ($("ciclo-sub").textContent !== sub) $("ciclo-sub").textContent = sub;
+
+  // Reloj en vivo solo mientras hay una etapa corriendo
+  const vivo = corriendo || (!!ciclo && idxActiva() >= 0);
+  if (vivo && !cicloTimer) cicloTimer = setInterval(pintarCiclo, 100);
+  else if (!vivo && cicloTimer) { clearInterval(cicloTimer); cicloTimer = null; }
+}
+
+/* ======================= Traza del incidente (cascada de tiempos) ======================= */
+let traza = null;
+let filaSeq = 0;
+const FASE_ARREGLO = "Arreglar con permiso";
+let planOrigen = null;   // "llm" | "router" | null
+function trazaNueva() {
+  traza = { fases: [], origen: null, llamadas: 0 };
+  planOrigen = null;
+  nuevaFase("Entender y diagnosticar");
+}
+function nuevaFase(titulo) {
+  if (!traza) traza = { fases: [], origen: null, llamadas: 0 };
+  traza.fases.forEach((f) => { f.abierta = false; });
+  const f = { titulo, filas: [], abierta: true };
+  traza.fases.push(f);
+  return f;
+}
+function faseActual() {
+  if (!traza) trazaNueva();
+  return traza.fases[traza.fases.length - 1];
+}
+function agregarFila(datos, fase) {
+  const f = fase || faseActual();
+  const fila = Object.assign({ clave: ++filaSeq, estado: "hecho", ms: null, fin: null, sub: "", tipo: "lectura", ico: "eye" }, datos);
+  fila.nueva = true;
+  f.filas.push(fila);
+  return fila;
+}
+function tipoDeNivel(nivel) { return nivel === "memoria" ? "memoria" : esAccion(nivel) ? "accion" : "lectura"; }
+function icoDeNivel(nivel) { return nivel === "memoria" ? "history" : esAccion(nivel) ? "wrench" : "eye"; }
+function medidas(f) {
+  let t0 = Infinity, t1 = -Infinity;
+  for (const x of f.filas) {
+    if (x.fin === null || x.fin === undefined) continue;
+    const ini = x.fin - (x.ms || 0) / 1000;
+    if (ini < t0) t0 = ini;
+    if (x.fin > t1) t1 = x.fin;
+  }
+  if (!isFinite(t0)) return null;
+  return { t0, t1, span: Math.max(t1 - t0, 0.05) };
+}
+function ponerPlanTraza(origen, lista) {
+  if (!traza) trazaNueva();
+  const pasosLista = (Array.isArray(lista) ? lista : []).map(String);
+  if (!pasosLista.length) return;
+  traza.origen = origen === "router" ? "router" : "llm";
+  planOrigen = traza.origen;
+  const f = faseActual();
+  for (const p of pasosLista) {
+    if (f.filas.some((x) => x.paso === p)) continue;
+    agregarFila({ tipo: "paso", paso: p, estado: "pendiente", nombre: nombreAmable(p), sub: esCodigo(p) ? p : "",
+                  ico: esCodigo(p) ? icoDeNivel(NIVEL_HERR[p]) : "message" }, f);
+  }
+}
+// Llena el paso pendiente del plan que coincide con la herramienta (o agrega una fila nueva).
+function herramientaTraza(m) {
+  const nombre = String(m.nombre || "herramienta");
+  const nivel = m.nivel || NIVEL_HERR[nombre] || "";
+  const f = faseActual();
+  const n = normalizar(nombre);
+  let fila = f.filas.find((x) => x.estado === "pendiente" && x.paso &&
+    (normalizar(x.paso) === n || normalizar(x.paso).includes(n)));
+  const datos = { estado: "hecho", tipo: tipoDeNivel(nivel), ico: icoDeNivel(nivel), nombre: nombreAmable(nombre),
+                  sub: m.resumen ? String(m.resumen) : nombre, ms: numero(m.ms), fin: tsDe(m), nueva: true };
+  if (fila) Object.assign(fila, datos);
+  else agregarFila(Object.assign({ paso: nombre }, datos), f);
+}
+function cerrarPendientesTraza(t) {
+  if (!traza) return;
+  const f = faseActual();
+  for (const x of f.filas) {
+    if (x.estado !== "pendiente") continue;
+    if (x.paso && esCodigo(x.paso)) x.estado = "omitido";       // herramienta planeada que no hizo falta
+    else Object.assign(x, { estado: "hecho", fin: t, nueva: true });   // "responder citando la ficha"
+  }
+}
+function pintarCabeceraTraza(fases) {
+  const o = $("plan-origen");
+  o.replaceChildren();
+  if (traza && traza.origen) {
+    const reglas = traza.origen === "router";
+    const n = traza.llamadas;
+    const b = el("span", "badge " + (reglas ? "reglas" : "gemini"));
+    b.appendChild(icono(reglas ? "route" : "sparkles"));
+    b.appendChild(document.createTextNode(reglas ? "Reglas · " + n + " llamadas al LLM"
+                                                 : "Gemini · " + n + (n === 1 ? " llamada" : " llamadas")));
+    o.appendChild(b);
+  }
+  let total = 0;
+  for (const f of fases) { const md = medidas(f); if (md) total += md.span; }
+  const tt = $("traza-total");
+  tt.replaceChildren();
+  if (total > 0) { tt.appendChild(el("span", null, "Total")); tt.appendChild(document.createTextNode(fmtDur(total))); }
+}
+function filaDOM(x, md, anim) {
+  const li = el("li", "fila " + x.estado + " k-" + x.tipo + (x.error ? " error" : ""));
+  const ic = el("span", "fila-ico"); ic.setAttribute("aria-hidden", "true"); ic.appendChild(icono(x.ico || "eye")); li.appendChild(ic);
+  const txt = el("span", "fila-txt");
+  txt.appendChild(el("span", "fila-nombre", x.nombre));
+  if (x.sub) txt.appendChild(el("span", "fila-sub", x.sub));
+  li.appendChild(txt);
+  const pista = el("span", "fila-pista"); pista.setAttribute("aria-hidden", "true");
+  const t = el("span", "fila-t");
+  let sr = "";
+  if (x.estado === "pendiente") { t.textContent = "…"; sr = "pendiente"; }
+  else if (x.estado === "omitido") { t.textContent = "no hizo falta"; sr = "no hizo falta"; }
+  else if (md && x.fin !== null && x.ms !== null && x.ms !== undefined) {
+    const ini = x.fin - x.ms / 1000;
+    const l = limitar((ini - md.t0) / md.span * 100, 0, 99);
+    const w = limitar(Math.max(x.ms / 1000 / md.span * 100, 1), 0, 100 - l);
+    const b = el("span", "fila-barra");
+    if (replay || menosMov()) { b.style.left = l + "%"; b.style.width = w + "%"; }
+    else {
+      b.style.left = (x.nueva ? l : (x._l !== undefined ? x._l : l)) + "%";
+      b.style.width = (x.nueva ? 0 : (x._w !== undefined ? x._w : w)) + "%";
+      anim.push([b, l, w]);
+    }
+    x._l = l; x._w = w;
+    pista.appendChild(b);
+    t.textContent = fmtDur(x.ms / 1000);
+    sr = "tardó " + t.textContent;
+  } else if (md && x.fin !== null) {
+    const d = el("span", "fila-marca");
+    d.style.left = limitar((x.fin - md.t0) / md.span * 100, 1, 99) + "%";
+    pista.appendChild(d);
+    t.textContent = x.etiqueta || "hecho"; sr = t.textContent;
+  }
+  x.nueva = false;
+  li.appendChild(pista);
+  li.appendChild(t);
+  li.appendChild(el("span", "sr-only", " (" + sr + ")"));
+  li.title = x.nombre + (x.sub ? " — " + x.sub : "") + (sr ? " · " + sr : "");
+  return li;
+}
+function miniDOM(f, md) {
+  const mini = el("div", "fase-mini"); mini.setAttribute("aria-hidden", "true");
+  if (md) for (const x of f.filas) {
+    if (x.fin === null || x.ms === null || x.ms === undefined) continue;
+    const l = limitar((x.fin - x.ms / 1000 - md.t0) / md.span * 100, 0, 99);
+    const s = el("span", "k-" + x.tipo);
+    s.style.left = l + "%";
+    s.style.width = limitar(Math.max(x.ms / 1000 / md.span * 100, 1.2), 0, 100 - l) + "%";
+    s.style.background = x.error ? "var(--danger)" : "var(--k)";
+    mini.appendChild(s);
+  }
+  return mini;
+}
+function dibujarTraza() {
+  const cont = $("traza");
+  const fases = traza ? traza.fases.filter((f) => f.filas.length) : [];
+  $("plan-vacio").style.display = fases.length ? "none" : "";
+  cont.style.display = fases.length ? "" : "none";
+  pintarCabeceraTraza(fases);
+  const frag = document.createDocumentFragment();
+  const anim = [];
+  fases.forEach((f) => {
+    const md = medidas(f);
+    const sec = el("section", "fase");
+    const head = el("button", "fase-head");
+    head.type = "button";
+    head.setAttribute("aria-expanded", f.abierta ? "true" : "false");
+    const chev = icono("chevron-down"); chev.setAttribute("class", "ico chev"); head.appendChild(chev);
+    head.appendChild(el("span", "fase-titulo", f.titulo));
+    head.appendChild(el("span", "fase-n", "· " + f.filas.length + (f.filas.length === 1 ? " paso" : " pasos")));
+    head.appendChild(el("span", "fase-total", md ? fmtDur(md.span) : "…"));
+    head.addEventListener("click", () => { f.abierta = !f.abierta; dibujarTraza(); });
+    sec.appendChild(head);
+    if (f.abierta) {
+      const ol = el("ol", "filas");
+      f.filas.forEach((x) => ol.appendChild(filaDOM(x, md, anim)));
+      sec.appendChild(ol);
+    } else sec.appendChild(miniDOM(f, md));
+    frag.appendChild(sec);
+  });
+  cont.replaceChildren(frag);
+  if (anim.length) requestAnimationFrame(() => requestAnimationFrame(() => {
+    anim.forEach(([b, l, w]) => { b.style.left = l + "%"; b.style.width = w + "%"; });
+  }));
+  cont.scrollTop = cont.scrollHeight;
+}
+
+/* ======================= Actividad / Guardia ======================= */
+const actividad = $("actividad");
+const MAX_ACTIVIDAD = 30;
+const DECISIONES = { permitido: "Permitido", pide_permiso: "Pide permiso", bloqueado: "Bloqueado" };
+const cuentas = { permitido: 0, pide_permiso: 0, bloqueado: 0 };
+
+function argsTexto(args) {
+  if (!args || typeof args !== "object" || !Object.keys(args).length) return "";
+  return recortar(Object.entries(args).map(([k, v]) => k + "=" + (typeof v === "object" ? JSON.stringify(v) : v)).join("  "), 70);
+}
+function agregarActividad(nodo) {
+  $("act-vacio").style.display = "none";
+  actividad.style.display = "";
+  actividad.prepend(animar(nodo));                 // lo más nuevo arriba
+  while (actividad.children.length > MAX_ACTIVIDAD) actividad.lastElementChild.remove();
+  actividad.scrollTop = 0;
+}
+function filaEvento(clase, ico, tituloNodo, ts, detalle, args) {
+  const li = el("li", "ev " + clase);
+  const ic = el("span", "ev-icon"); ic.appendChild(icono(ico)); li.appendChild(ic);
+  const main = el("div", "ev-main");
+  const row = el("div", "ev-row");
+  row.appendChild(tituloNodo);
+  row.appendChild(el("span", "ev-time", hora(ts)));
+  main.appendChild(row);
+  if (detalle) main.appendChild(el("div", "ev-detail", detalle));
+  if (args) main.appendChild(el("div", "ev-args", args));
+  li.appendChild(main);
+  return li;
+}
+function eventoHerramienta(m) {
+  const nombre = m.nombre || "herramienta";
+  const nivel = m.nivel || NIVEL_HERR[nombre] || "";
+  const clase = nivel === "memoria" ? "memoria" : (nivel === "lectura" || !nivel) ? "lectura" : "accion";
+  const ico = nivel === "memoria" ? "history" : clase === "accion" ? "wrench" : "eye";
+  const titulo = el("span", "ev-title", nombreAmable(nombre));
+  titulo.title = nombre;
+  const fila = filaEvento(clase, ico, titulo, m.ts, m.resumen || "", "");
+  const fil = fila.querySelector(".ev-row"), tiempo = fila.querySelector(".ev-time");
+  const tg = tagNivel(nivel);
+  if (tg) fil.insertBefore(tg, tiempo);
+  const ms = numero(m.ms);
+  if (ms !== null) fil.insertBefore(el("span", "ev-ms", fmtDur(ms / 1000)), tiempo);
+  if (m.comando) {
+    // comando exacto + salida plegada; todo con textContent (nunca innerHTML)
+    const principal = fila.querySelector(".ev-main");
+    principal.appendChild(el("div", "ev-args", "PS> " + recortar(m.comando, 160) +
+      (m.codigo !== undefined && m.codigo !== null ? "  · código " + m.codigo : "") + (m.administrador ? "  · administrador" : "")));
+    const texto = String(m.salida || m.error || "").trim();
+    if (texto) {
+      const det = el("details", "ev-salida");
+      det.appendChild(el("summary", null, "Ver salida del comando"));
+      det.appendChild(el("pre", null, texto));
+      principal.appendChild(det);
+    }
+  }
+  agregarActividad(fila);
+}
+function contarGuardia(d) {
+  if (!(d in cuentas)) return;
+  cuentas[d]++;
+  pintarContadores(d);
+}
+function pintarContadores(subio) {
+  for (const k of Object.keys(cuentas)) {
+    const b = $("cnt-" + k);
+    b.textContent = String(cuentas[k]);
+    b.parentElement.classList.toggle("cero", cuentas[k] === 0);
+  }
+  if (subio && !replay) {
+    if (!menosMov()) {
+      const p = $("cnt-" + subio).parentElement;
+      p.classList.remove("bump"); void p.offsetWidth; p.classList.add("bump");
+    }
+    $("cnt-anuncio").textContent = "Guardia en esta sesión: " + cuentas.permitido + " permitidas, " +
+      cuentas.pide_permiso + " con permiso pedido, " + cuentas.bloqueado + " bloqueadas";
+  }
+}
+let avisoTimer = null;
+function eventoGuardia(m) {
+  const d = DECISIONES[m.decision] ? m.decision : "pide_permiso";
+  const ico = d === "bloqueado" ? "shield-x" : d === "permitido" ? "shield-check" : "shield-alert";
+  const titulo = el("span", "ev-title");
+  titulo.appendChild(el("span", "who", "Guardia · " + DECISIONES[d]));
+  if (m.accion) titulo.appendChild(document.createTextNode(" — " + nombreAmable(m.accion)));
+  titulo.title = m.accion || "";
+  const argsTxt = m.comando ? "PS> " + recortar(m.comando, 120) : argsTexto(m.args);
+  agregarActividad(filaEvento(d, ico, titulo, m.ts, m.motivo || "", argsTxt));
+  contarGuardia(d);
+
+  if (d === "bloqueado" && !replay) {
+    $("aviso-titulo").textContent = "Guardia: bloqueado — " + nombreAmable(m.accion || "acción peligrosa");
+    $("aviso-motivo").textContent = m.motivo || "";
+    const av = $("aviso");
+    // Debajo de la banda del ciclo, para que se siga viendo la Guardia en rojo.
+    av.style.top = Math.round($("banda").getBoundingClientRect().bottom + 10) + "px";
+    av.classList.add("visible");
+    clearTimeout(avisoTimer);
+    avisoTimer = setTimeout(() => av.classList.remove("visible"), 5000);
+  }
+}
+
+/* ======================= Confirmación ======================= */
+let pendienteVisible = false;
+function ponerPendiente(acciones) {
+  const caja = $("pendiente");
+  const lista = $("pendiente-lista");
+  lista.replaceChildren();
+  if (!Array.isArray(acciones) || !acciones.length) { caja.classList.remove("visible"); pendienteVisible = false; return; }
+  for (const a of acciones) {
+    const li = el("li");
+    const accion = (a && a.accion) || "";
+    const cuerpo = el("span", "act-text", (a && a.descripcion) || nombreAmable(accion));
+    if (accion) cuerpo.appendChild(el("code", null, accion));
+    const tg = tagNivel((a && a.nivel) || NIVEL_HERR[accion]);
+    if (a && a.comando) {
+      // Terminal con correa: el comando EXACTO que se va a ejecutar (texto escapado, nunca HTML)
+      li.className = "con-comando";
+      const fila = el("div", "act-fila");
+      fila.appendChild(cuerpo);
+      if (tg) fila.appendChild(tg);
+      li.appendChild(fila);
+      li.appendChild(el("span", "cmd-etq", "Comando exacto"));
+      li.appendChild(el("pre", "cmd-exacto", String(a.comando)));
+      const notas = el("div", "cmd-notas");
+      if (a.administrador) {
+        const ins = el("span", "insignia-admin");
+        ins.appendChild(icono("shield-alert"));
+        ins.appendChild(document.createTextNode("Windows pedirá permiso de administrador"));
+        notas.appendChild(ins);
+      }
+      if (a.riesgo && !/administrador/i.test(String(a.riesgo))) notas.appendChild(el("span", "cmd-riesgo", "Ojo: " + a.riesgo));
+      if (notas.childNodes.length) li.appendChild(notas);
+    } else {
+      li.appendChild(cuerpo);
+      if (tg) li.appendChild(tg);
+    }
+    lista.appendChild(li);
+  }
+  caja.classList.add("visible");
+  pendienteVisible = true;
+  requestAnimationFrame(bajarChat);
+}
+function responder(respuesta) {
+  enviar({ tipo: "confirmar", respuesta });
+  ponerPendiente([]);
+}
+$("btn-si").addEventListener("click", () => responder("si"));
+$("btn-no").addEventListener("click", () => responder("no"));
+
+/* ======================= Contador LLM ======================= */
+let llmInfo = { llamadas: 0, maximo: 0, modelo: "" };
+function ponerLLM(m) {
+  llmInfo = { llamadas: Number(m.llamadas) || 0, maximo: Number(m.maximo) || 0, modelo: String(m.modelo || "") };
+  pintarLLM();
+}
+function pintarLLM() {
+  const { llamadas, maximo, modelo } = llmInfo;
+  const sinLLM = /^sin llm/i.test(modelo);
+  const reglas = sinLLM || (planOrigen === "router" && llamadas === 0);
+  const chip = $("llm");
+  chip.classList.toggle("reglas", reglas);
+  chip.classList.toggle("lleno", !reglas && maximo > 0 && llamadas >= maximo);
+  $("llm-ico").setAttribute("href", reglas ? "#i-route" : "#i-zap");
+  const cuenta = maximo ? llamadas + "/" + maximo : String(llamadas);
+  if (reglas) {
+    $("llm-nombre").textContent = "Reglas · sin LLM";
+    $("llm-num").textContent = "";
+    $("llm-modelo").textContent = sinLLM ? recortar(modelo.replace(/^sin llm\s*/i, "").replace(/^\(|\)$/g, "") || "modo local", 40) : cuenta + " llamadas al LLM";
+  } else {
+    $("llm-nombre").textContent = "Gemini";
+    $("llm-num").textContent = cuenta;
+    $("llm-modelo").textContent = modelo || "sin llamadas";
+  }
+  chip.title = reglas ? "Resuelto con reglas, sin llamar al modelo de lenguaje"
+                      : "Llamadas a Gemini en este problema: " + cuenta + (modelo ? " (" + modelo + ")" : "");
+}
+
+/* ======================= CPU en vivo + gráfica ======================= */
+const historialCPU = [];          // últimos 60 valores (1 por segundo)
+const canvas = $("spark");
+const css = getComputedStyle(document.documentElement);
+const tok = (n) => css.getPropertyValue(n).trim();
+const COLORES = {
+  danger: tok("--danger"), ok: tok("--ok"), primary: tok("--color-primary"),
+  muted: tok("--color-muted-foreground"), grid: tok("--color-border-strong"), card: tok("--color-card"),
+};
+function nivelCPU(v) { return v >= 80 ? "alto" : v < 30 ? "bajo" : "medio"; }
+function colorCPU(v) { const n = nivelCPU(v); return n === "alto" ? COLORES.danger : n === "bajo" ? COLORES.ok : COLORES.primary; }
+const TEXTO_CPU = { alto: "Muy alto", medio: "Moderado", bajo: "Normal" };
+let cpuMostrado = null, cpuAnim = 0;
+function pintarNumeroCPU(v) {
+  const n = $("cpu-valor");
+  n.replaceChildren(document.createTextNode(String(Math.round(v))), el("small", null, "%"));
+}
+function ponerMetricas(m) {
+  const cpu = limitar(Number(m.cpu) || 0, 0, 100);
+  const ram = limitar(Number(m.ram) || 0, 0, 100);
+  historialCPU.push(cpu);
+  while (historialCPU.length > 60) historialCPU.shift();
+  const n = nivelCPU(cpu);
+  const v = $("cpu-valor");
+  v.className = "cpu-value " + n;
+  v.setAttribute("aria-label", "Uso del procesador: " + Math.round(cpu) + " por ciento");
+  // El número se desliza al valor nuevo (cuenta suave), salvo con movimiento reducido.
+  const desde = cpuMostrado === null ? cpu : cpuMostrado;
+  cpuMostrado = cpu;
+  const id = ++cpuAnim;
+  if (menosMov() || document.hidden || Math.abs(desde - cpu) < 1) pintarNumeroCPU(cpu);
+  else {
+    const t0 = performance.now();
+    const paso = (ahora) => {
+      if (id !== cpuAnim) return;
+      const p = limitar((ahora - t0) / 600, 0, 1);
+      pintarNumeroCPU(desde + (cpu - desde) * (1 - Math.pow(1 - p, 3)));
+      if (p < 1) requestAnimationFrame(paso);
+    };
+    requestAnimationFrame(paso);
+  }
+  $("cpu-label").className = "cpu-label " + n;
+  $("cpu-label-texto").textContent = "Uso " + TEXTO_CPU[n].toLowerCase();
+  $("ram-valor").textContent = String(Math.round(ram));
+  $("ram-fill").style.width = ram + "%";
+  $("ram-bar").setAttribute("aria-valuenow", String(Math.round(ram)));
+  dibujarGrafica();
+}
+function hexAlpha(hex, a) {
+  const h = hex.replace("#", "");
+  const r = parseInt(h.slice(0, 2), 16), g = parseInt(h.slice(2, 4), 16), b = parseInt(h.slice(4, 6), 16);
+  return `rgba(${r},${g},${b},${a})`;
+}
+function dibujarGrafica() {
+  const dpr = window.devicePixelRatio || 1;
+  const cw = canvas.clientWidth, ch = canvas.clientHeight;
+  const w = Math.max(1, Math.round(cw * dpr));
+  const h = Math.max(1, Math.round(ch * dpr));
+  if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
+  const g = canvas.getContext("2d");
+  g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  g.clearRect(0, 0, cw, ch);
+  const padT = 6, padB = 4, padR = 30;
+  const plotW = cw - padR;
+  const y = (v) => padT + (1 - v / 100) * (ch - padT - padB);
+
+  // Fondo y líneas guía (80 % y 30 %)
+  g.lineWidth = 1;
+  g.strokeStyle = COLORES.grid;
+  g.beginPath(); g.moveTo(0, Math.round(y(0)) + .5); g.lineTo(plotW, Math.round(y(0)) + .5); g.stroke();
+  g.setLineDash([4, 4]);
+  g.strokeStyle = hexAlpha(COLORES.danger, .45);
+  g.beginPath(); g.moveTo(0, Math.round(y(80)) + .5); g.lineTo(plotW, Math.round(y(80)) + .5); g.stroke();
+  g.strokeStyle = hexAlpha(COLORES.ok, .5);
+  g.beginPath(); g.moveTo(0, Math.round(y(30)) + .5); g.lineTo(plotW, Math.round(y(30)) + .5); g.stroke();
+  g.setLineDash([]);
+  g.font = `600 11px "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif`;
+  g.textBaseline = "middle";
+  g.fillStyle = COLORES.muted;
+  g.fillText("80%", plotW + 5, y(80));
+  g.fillText("30%", plotW + 5, y(30));
+
+  if (historialCPU.length < 2) return;
+  const paso = plotW / 59;
+  const ultimo = historialCPU[historialCPU.length - 1];
+  const color = colorCPU(ultimo);
+  const x0 = plotW - (historialCPU.length - 1) * paso;   // lo más nuevo pegado a la derecha
+  const pts = historialCPU.map((v, i) => [x0 + i * paso, y(v)]);
+
+  // Curva suave (puntos medios con curvas cuadráticas)
+  const trazar = () => {
+    g.moveTo(pts[0][0], pts[0][1]);
+    for (let i = 1; i < pts.length - 1; i++) {
+      const mx = (pts[i][0] + pts[i + 1][0]) / 2, my = (pts[i][1] + pts[i + 1][1]) / 2;
+      g.quadraticCurveTo(pts[i][0], pts[i][1], mx, my);
+    }
+    const last = pts[pts.length - 1];
+    g.lineTo(last[0], last[1]);
+  };
+
+  const grad = g.createLinearGradient(0, padT, 0, ch);
+  grad.addColorStop(0, hexAlpha(color, .28));
+  grad.addColorStop(1, hexAlpha(color, .02));
+  g.beginPath();
+  trazar();
+  g.lineTo(pts[pts.length - 1][0], y(0));
+  g.lineTo(pts[0][0], y(0));
+  g.closePath();
+  g.fillStyle = grad; g.fill();
+
+  g.beginPath();
+  trazar();
+  g.strokeStyle = color; g.lineWidth = 2.5; g.lineJoin = "round"; g.lineCap = "round"; g.stroke();
+
+  // Punto del valor actual
+  const [ux, uy] = pts[pts.length - 1];
+  g.beginPath(); g.arc(ux, uy, 4.5, 0, Math.PI * 2);
+  g.fillStyle = COLORES.card; g.fill();
+  g.lineWidth = 2.5; g.strokeStyle = color; g.stroke();
+}
+if (window.ResizeObserver) new ResizeObserver(() => dibujarGrafica()).observe(canvas);
+else window.addEventListener("resize", dibujarGrafica);
+
+/* ======================= Reglas del ciclo (qué evento mueve qué etapa) =======================
+   escuchando -> Oír · pensando/plan -> Planear · herramienta de lectura/memoria -> Diagnosticar
+   guardia/pendiente -> Guardia · herramienta reversible/irreversible -> Actuar
+   verificador (después de actuar, o una cita verificada) -> Verificar -> Recordar (se guarda el incidente) */
+let permisoPedido = false;     // se mostró "¿Me das permiso?" y aún no se resuelve
+let respuestaPermiso = false;  // la tía ya contestó algo a esa pregunta
+let ultimoUsuario = null;      // { t, oido, via, inicio }
+let escuchaInicio = null;      // cuándo empezó a escuchar por última vez (F9)
+let ultimaAccion = "";         // avisar_al_primo no se guarda como incidente
+let finUltimaAccion = null;    // cuándo terminó la última acción (para que "Verificar" empiece ahí)
+/* Ciclo nuevo con "Oír" ya hecho, a partir del último mensaje de la tía. */
+function cicloDesdeUsuario(u) {
+  cicloNuevo(u.inicio);
+  terminar(OIR, u.t, "hecha", u.via === "texto" ? "texto" : undefined);
+  ciclo.etapas[OIR].inicio = u.inicio;
+}
+
+function cicloEstado(m) {
+  const t = tsDe(m);
+  if (m.estado === "escuchando") {
+    oidoBuffer = null;
+    escuchaInicio = t;
+    $("oido-chip").hidden = true;
+    if (!permisoPedido) { cicloNuevo(t); activar(OIR, t); }
+  } else if (m.estado === "pensando") {
+    if (ciclo && maxIdx() <= OIR) activar(PLANEAR, t);
+  } else if (m.estado === "listo" && ciclo) {
+    const ia = idxActiva();
+    if (ia >= 0 && ciclo.etapas[ia].nota !== "espera" && !(ia === GUARDIA && permisoPedido)) cerrarCiclo(t);
+  }
+}
+function cicloUsuario(m) {
+  const t = tsDe(m);
+  const o = oidoBuffer && t - oidoBuffer.t < 30 ? oidoBuffer : null;
+  oidoBuffer = null;
+  const porVoz = m.via !== "texto";
+  const inicio = porVoz && escuchaInicio !== null && t - escuchaInicio < 60 ? escuchaInicio : t;
+  ultimoUsuario = { t, oido: o, via: m.via, inicio };
+  if (!porVoz) $("oido-chip").hidden = true;   // lo escribió: el chip del oído ya no aplica
+  if (permisoPedido) {
+    // Es la respuesta a "¿Me das permiso?": sigue el mismo incidente, en una fase nueva de la traza.
+    respuestaPermiso = true;
+    const f = nuevaFase(FASE_ARREGLO);
+    filaOido(o, f);
+    return;
+  }
+  cicloDesdeUsuario(ultimoUsuario);
+  trazaNueva();
+  filaOido(o, faseActual());
+}
+function cicloNuevoIncidente(m) {
+  const t = tsDe(m);
+  permisoPedido = false; respuestaPermiso = false;
+  const fresco = ultimoUsuario && t - ultimoUsuario.t < 15;
+  if (fresco) cicloDesdeUsuario(ultimoUsuario);
+  else { cicloNuevo(t); terminar(OIR, t, "hecha", "texto"); }
+  trazaNueva();
+  if (fresco) filaOido(ultimoUsuario.oido, faseActual());
+  traza.llamadas = 0;
+  llmInfo.llamadas = 0;   // el agente reinicia su cuenta de llamadas en cada problema
+}
+function cicloHerramienta(m) {
+  const t = tsDe(m);
+  const ms = numero(m.ms);
+  const inicio = ms !== null ? t - ms / 1000 : t;
+  const nivel = m.nivel || NIVEL_HERR[m.nombre] || "";
+  if (m.args && m.args.accion === "preferencia") {
+    // "háblame más despacio": se guarda directo en la memoria
+    if (!ciclo || ciclo.cerrado) cicloNuevo(t);
+    activar(RECORDAR, t); terminar(RECORDAR, t);
+    ciclo.cerrado = true;
+    return;
+  }
+  if (esAccion(nivel)) {
+    permisoPedido = false;
+    if (faseActual().titulo !== FASE_ARREGLO) nuevaFase(FASE_ARREGLO);
+    respuestaPermiso = false;
+    // En una vuelta 2 (Guardia otra vez activa) se vuelve a actuar aunque Actuar ya esté palomeado.
+    const otraVuelta = !!ciclo && ciclo.vuelta > 1 && estadoDe(GUARDIA) === "activa";
+    activar(ACTUAR, Math.max(inicio, ciclo ? ciclo.t0 : inicio), otraVuelta);
+    finUltimaAccion = t;
+    ultimaAccion = String(m.nombre || "");
+  } else {
+    const ini = ciclo && ciclo.etapas[PLANEAR].inicio !== null ? Math.max(inicio, ciclo.etapas[PLANEAR].inicio) : inicio;
+    activar(DIAG, ini);
+  }
+}
+function cicloGuardia(m) {
+  const t = tsDe(m);
+  if (m.auto) return;   // comando de solo lectura que la Guardia dejó correr solo: sigue el diagnóstico
+  if (m.decision === "bloqueado") {
+    if (respuestaPermiso && ultimoUsuario && t - ultimoUsuario.t < 15) {
+      // Lo pidió mientras había un "¿Me das permiso?" pendiente: es una petición nueva,
+      // no una vuelta más del problema anterior. Ciclo y traza nuevos.
+      cicloDesdeUsuario(ultimoUsuario);
+      trazaNueva();
+      filaOido(ultimoUsuario.oido, faseActual());
+      respuestaPermiso = false;
+    }
+    if (!ciclo || ciclo.cerrado) { cicloNuevo(t); terminar(OIR, t, "hecha", ultimoUsuario && t - ultimoUsuario.t < 15 ? undefined : "texto"); }
+    const ia = idxActiva();
+    if (ia >= 0 && ia < GUARDIA) terminar(ia, t);
+    for (let k = 0; k < GUARDIA; k++) if (ciclo.etapas[k].estado === "idle") ciclo.etapas[k].estado = "omitida";
+    terminar(GUARDIA, t, "error", "bloqueado");
+    for (let k = GUARDIA + 1; k < ETAPAS.length; k++) ciclo.etapas[k] = etapaVacia();
+    ciclo.cerrado = true;
+    return;
+  }
+  if (m.decision === "pide_permiso" && ciclo && maxIdx() >= VERIFICAR) {
+    // Ya se verificó y ahora pide otro permiso (p. ej. avisar al primo): una vuelta más del ciclo.
+    // La vuelta 1 se queda palomeada (Actuar, Verificar, Recordar); solo la Guardia vuelve a pedir permiso.
+    if (estadoDe(GUARDIA) === "activa") return;      // otra acción de la misma vuelta
+    const ia = idxActiva(); if (ia >= 0) terminar(ia, t);
+    ciclo.vuelta++;
+    Object.assign(ciclo.etapas[GUARDIA], { estado: "activa", inicio: t, fin: null, nota: "" });
+    ciclo.cerrado = false;
+    return;
+  }
+  activar(GUARDIA, t);
+}
+function cicloPendiente(m, acciones) {
+  const t = tsDe(m);
+  if (acciones.length) {
+    permisoPedido = true; respuestaPermiso = false;
+    if (!ciclo || idxActiva() !== GUARDIA) activar(GUARDIA, t);
+    if (ciclo && idxActiva() === GUARDIA) ciclo.etapas[GUARDIA].nota = "espera";
+  } else if (ciclo && idxActiva() === GUARDIA) {
+    ciclo.etapas[GUARDIA].nota = "";
+  }
+}
+function cicloVerificador(m) {
+  const t = tsDe(m);
+  const ms = numero(m.ms);
+  const inicio = ms !== null ? t - ms / 1000 : t;
+  if (!ciclo) return;
+  const actuo = actuoEnEstaVuelta();
+  const cita = !actuo && m.ok && !permisoPedido && estadoDe(GUARDIA) === "idle";
+  if (!actuo && !cita) return;      // p. ej. "corrijo al modelo": queda en la traza, el ciclo no se mueve
+  // El Verificador mide antes y después de actuar; en el ciclo empieza donde terminó la última acción
+  // y su etiqueta muestra el tiempo total que midió (ms del evento).
+  const desde = actuo && finUltimaAccion !== null ? finUltimaAccion : inicio;
+  const ia = idxActiva();
+  if (ia >= 0) terminar(ia, Math.max(desde, ciclo.etapas[ia].inicio));
+  if (!activar(VERIFICAR, Math.max(desde, ciclo.t0))) return;
+  terminar(VERIFICAR, t, m.ok ? "hecha" : "error", ms !== null ? fmtDur(ms / 1000) : undefined);
+  if (actuo && ultimaAccion !== "avisar_al_primo") {
+    // El agente guarda el incidente en el historial (SQLite) justo después de verificar.
+    activar(RECORDAR, t);
+    terminar(RECORDAR, t, "hecha", "guardado");
+  } else if (actuo && ciclo.vuelta > 1) {
+    // Vuelta 2 (avisar al primo): el incidente ya se había guardado en la vuelta 1.
+    activar(RECORDAR, t);
+    terminar(RECORDAR, t, "hecha", "ya guardado");
+  }
+  ciclo.cerrado = true;
+}
+function cicloAgente(m) {
+  const t = tsDe(m);
+  oidoBuffer = null;
+  if (!ciclo) return;
+  if (estadoDe(RECORDAR) === "activa") terminar(RECORDAR, t);
+  if (respuestaPermiso && !pendienteVisible && !actuoEnEstaVuelta()) {
+    // Dijo que no: la Guardia cierra sin tocar nada.
+    if (estadoDe(GUARDIA) === "activa") terminar(GUARDIA, t, "hecha", "sin permiso");
+    if (traza && faseActual().titulo === FASE_ARREGLO) faseActual().titulo = "Sin permiso: no toqué nada";
+    permisoPedido = false; respuestaPermiso = false;
+    ciclo.cerrado = true;
+    return;
+  }
+  const ia = idxActiva();
+  if (ia >= 0 && !(ia === GUARDIA && permisoPedido)) cerrarCiclo(t);
+}
+
+/* ======================= Reiniciar pantalla ======================= */
+function limpiarIncidente() {
+  traza = null;
+  planOrigen = null;
+  dibujarTraza();
+  actividad.replaceChildren();
+  actividad.style.display = "none";
+  $("act-vacio").style.display = "";
+  ponerPendiente([]);
+  pintarLLM();
+}
+function reiniciarPantalla() {
+  chatVacio();
+  limpiarIncidente();
+  ponerEstado("listo");
+  ponerLLM({ llamadas: 0, maximo: 0, modelo: "" });
+  for (const k of Object.keys(cuentas)) cuentas[k] = 0;
+  pintarContadores();
+  permisoPedido = false; respuestaPermiso = false; ultimoUsuario = null; oidoBuffer = null;
+  $("oido-chip").hidden = true;
+  cicloReiniciar();
+}
+
+/* ======================= Mensajes del agente ======================= */
+function manejar(m) {
+  if (!m || typeof m !== "object") return;
+  switch (m.tipo) {
+    case "replay_fin":
+      replay = false;
+      requestAnimationFrame(() => document.body.classList.remove("replay"));
+      bajarChat();
+      dibujarTraza();
+      break;
+    case "estado":
+      ponerEstado(m.estado);
+      cicloEstado(m);
+      pintarCiclo();
+      break;
+    case "mic":         ponerMic(m); break;
+    case "oido":        ponerOido(m); break;
+    case "usuario":
+      mensajeUsuario(m.texto || "", m.via, m.ts);
+      cicloUsuario(m);
+      pintarCiclo(); dibujarTraza();
+      break;
+    case "agente":
+      mensajeAgente(m.texto || "", m.ts);
+      cicloAgente(m);
+      cerrarPendientesTraza(tsDe(m));
+      pintarCiclo(); dibujarTraza();
+      break;
+    case "plan":
+      ponerPlanTraza(m.origen, m.pasos);
+      if (ciclo && maxIdx() <= PLANEAR) activar(PLANEAR, tsDe(m));
+      pintarLLM(); pintarCiclo(); dibujarTraza();
+      break;
+    case "herramienta":
+      eventoHerramienta(m);
+      cicloHerramienta(m);
+      if (!(m.args && m.args.accion === "preferencia")) herramientaTraza(m);
+      pintarCiclo(); dibujarTraza();
+      break;
+    case "guardia":
+      eventoGuardia(m);
+      cicloGuardia(m);
+      if (m.decision === "bloqueado") {
+        agregarFila({ tipo: "guardia", ico: "shield-x", nombre: "Guardia · " + nombreAmable(m.accion || "acción"),
+                      sub: String(m.motivo || ""), fin: tsDe(m), etiqueta: "bloqueado" });
+        dibujarTraza();
+      }
+      pintarCiclo();
+      break;
+    case "pendiente": {
+      const acciones = Array.isArray(m.acciones) ? m.acciones : [];
+      ponerPendiente(acciones);
+      cicloPendiente(m, acciones);
+      pintarCiclo();
+      break;
+    }
+    case "verificador": {
+      const ms = numero(m.ms);
+      mensajeVerificador(!!m.ok, m.texto, m.antes, m.despues, m.ts, ms);
+      cicloVerificador(m);
+      const corrige = /corrijo/i.test(String(m.texto || ""));
+      agregarFila({ tipo: "verif", ico: m.ok ? "check-circle" : "x-circle", error: !m.ok,
+                    nombre: "Verificador · " + (m.ok ? "comprobado" : corrige ? "corrigió al modelo" : "no quedó"),
+                    sub: String(m.texto || ""), ms, fin: tsDe(m) });
+      pintarCiclo(); dibujarTraza();
+      break;
+    }
+    case "llm": {
+      ponerLLM(m);
+      const seg = numero(m.segundos);
+      if (seg !== null && (Number(m.llamadas) || 0) > 0) {
+        if (!traza) trazaNueva();
+        traza.llamadas++;
+        const datos = { tipo: "llm", ico: "sparkles", estado: "hecho", sub: "Gemini · " + String(m.modelo || ""),
+                        ms: seg * 1000, fin: tsDe(m), nueva: true };
+        // Si el plan tenía un paso que no es herramienta ("responder citando la ficha"), esta llamada lo cumple.
+        const paso = faseActual().filas.find((x) => x.estado === "pendiente" && x.paso && !esCodigo(x.paso));
+        if (paso) Object.assign(paso, datos);
+        else agregarFila(Object.assign(datos, { nombre: "Gemini · llamada " + m.llamadas, sub: String(m.modelo || "") }));
+        if (ciclo && maxIdx() <= PLANEAR) activar(PLANEAR, tsDe(m) - seg);
+        pintarCiclo(); dibujarTraza();
+      }
+      break;
+    }
+    case "metricas":    ponerMetricas(m); break;
+    case "nuevo_incidente":
+      limpiarIncidente();
+      separador("Nuevo problema");
+      cicloNuevoIncidente(m);
+      pintarLLM(); pintarCiclo(); dibujarTraza();
+      break;
+    default: break;     // tipos desconocidos se ignoran
+  }
+}
+
+/* ======================= WebSocket con reconexión ======================= */
+let ws = null;
+function urlWS() {
+  const host = location.host || "127.0.0.1:8765";   // por si se abre como archivo
+  return "ws://" + host + "/ws";
+}
+function ponerConexion(ok) {
+  $("conexion").classList.toggle("ok", ok);
+  $("conexion-texto").textContent = ok ? "En vivo" : "Reconectando…";
+  $("enviar").disabled = !ok;
+}
+function conectar() {
+  try { ws = new WebSocket(urlWS()); }
+  catch (e) { setTimeout(conectar, 2000); return; }
+  ws.onopen = () => {
+    // El servidor nos reenvía el historial: empezamos con la pantalla limpia.
+    replay = true;
+    document.body.classList.add("replay");
+    reiniciarPantalla();
+    ponerConexion(true);
+  };
+  ws.onmessage = (ev) => {
+    let m;
+    try { m = JSON.parse(ev.data); } catch (e) { return; }
+    try { manejar(m); } catch (e) { console.error("Error al mostrar evento", m, e); }
+  };
+  ws.onclose = () => { ponerConexion(false); setTimeout(conectar, 2000); };
+  ws.onerror = () => { /* onclose se encarga de reintentar */ };
+}
+function enviar(obj) {
+  if (ws && ws.readyState === WebSocket.OPEN) { ws.send(JSON.stringify(obj)); return true; }
+  return false;
+}
+
+/* ======================= Barra de texto ======================= */
+$("form").addEventListener("submit", (ev) => {
+  ev.preventDefault();
+  const caja = $("entrada");
+  const texto = caja.value.trim();
+  if (!texto) return;
+  if (enviar({ tipo: "texto", texto })) caja.value = "";
+});
+// F9 es la tecla de hablar (la escucha el agente); que el navegador no haga nada con ella.
+document.addEventListener("keydown", (ev) => { if (ev.key === "F9") ev.preventDefault(); });
+
+construirCiclo();
+reiniciarPantalla();
+ponerConexion(false);
+$("conexion-texto").textContent = "Conectando…";
+dibujarGrafica();
+conectar();
+</script>
+</body>
+</html>

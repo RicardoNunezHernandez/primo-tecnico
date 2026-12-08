@@ -1,0 +1,12 @@
+[
+  {"pregunta": "Oye mijo, ¿cómo le hago para sacarle una foto a lo que tengo en la pantalla y mandárselo a mi comadre?", "esperada": "F01"},
+  {"pregunta": "Me apareció un letrero que dice que tengo virus y que marque a un número de Microsoft, ¿le hablo?", "esperada": "F09"},
+  {"pregunta": "Mi computadora anda bien lenta, todo le tarda un montón en abrir", "esperada": "F04"},
+  {"pregunta": "Le pongo un video a mi nieto y no se escucha absolutamente nada", "esperada": "F02"},
+  {"pregunta": "No alcanzo a ver lo que dice, todo está diminuto, ¿cómo lo agrando?", "esperada": "F13"},
+  {"pregunta": "Quise guardar un documento y me sale que ya no hay lugar en la computadora", "esperada": "F06"},
+  {"pregunta": "Mandé a imprimir la receta y la impresora nomás no saca la hoja", "esperada": "F12"},
+  {"pregunta": "Mis hijos dicen que en la videollamada no me ven, que sale todo negro", "esperada": "F17"},
+  {"pregunta": "Me llegó un mensaje que mi paquete está retenido y que le pique a un enlace para pagar", "esperada": "F10"},
+  {"pregunta": "El Excel se quedó todo blanco y no me deja cerrarlo, ¿qué hago?", "esperada": "F16"}
+]

@@ -1,0 +1,200 @@
+{
+ "traza": "traza_fallida.json",
+ "titulo": "Falla detectada con honestidad: el programa se volvió a abrir",
+ "descripcion": "Se simula un programa que se relanza solo (como un malware o un actualizador terco). El agente lo cierra con permiso, pero el Verificador mide otra vez, ve que regresó y no dice «ya quedó».",
+ "resultado": {
+  "verificador_ok": false,
+  "verificador_texto": "Ojo, no quedó: cerré «actualizador falso», pero se volvió a abrir solo; eso necesita al primo."
+ },
+ "generada": "2026-12-07T23:30:30",
+ "modo": "Agente(usar_llm=False): router de reglas, sin voz y sin Gemini",
+ "nota_privacidad": "t = segundos desde el inicio de la traza; rutas del usuario reemplazadas por %USERPROFILE%",
+ "eventos": [
+  {
+   "t": 0.0,
+   "tipo": "entrada",
+   "texto": "la compu va lentísimo",
+   "nota": "lo que escribe la persona (marcador de la traza)"
+  },
+  {
+   "t": 0.001,
+   "tipo": "usuario",
+   "texto": "la compu va lentísimo",
+   "via": "texto"
+  },
+  {
+   "t": 0.006,
+   "tipo": "nuevo_incidente"
+  },
+  {
+   "t": 0.009,
+   "tipo": "pendiente",
+   "acciones": []
+  },
+  {
+   "t": 0.011,
+   "tipo": "plan",
+   "origen": "router",
+   "pasos": [
+    "diagnosticar_rendimiento",
+    "historial_equipo"
+   ]
+  },
+  {
+   "t": 0.015,
+   "tipo": "estado",
+   "estado": "pensando"
+  },
+  {
+   "t": 0.539,
+   "tipo": "herramienta",
+   "nombre": "historial_equipo",
+   "args": {},
+   "nivel": "memoria",
+   "resumen": "4 incidentes previos; repetidos: 2",
+   "ms": 417.7
+  },
+  {
+   "t": 3.356,
+   "tipo": "herramienta",
+   "nombre": "diagnosticar_rendimiento",
+   "args": {},
+   "nivel": "lectura",
+   "resumen": "CPU 84 %, RAM 84 %; arriba: actualizador_falso.exe 82 %",
+   "ms": 3340.2
+  },
+  {
+   "t": 3.439,
+   "tipo": "guardia",
+   "accion": "cerrar_proceso",
+   "args": {
+    "pid": 23984
+   },
+   "decision": "pide_permiso",
+   "motivo": "programa en la lista de cerrables; cerrar no se puede deshacer"
+  },
+  {
+   "t": 3.442,
+   "tipo": "pendiente",
+   "acciones": [
+    {
+     "accion": "cerrar_proceso",
+     "descripcion": "Cerrar el programa «actualizador falso» (si tienes algo sin guardar ahí, se pierde)",
+     "nivel": "irreversible"
+    }
+   ]
+  },
+  {
+   "t": 3.445,
+   "tipo": "agente",
+   "texto": "Revisé tu compu y encontré que un programa llamado «actualizador falso» está usando el 82 % del procesador. Esto ya había pasado el 7 de diciembre. Te propongo cerrar el programa «actualizador falso» (si tienes algo sin guardar ahí, se pierde). ¿Lo hago?"
+  },
+  {
+   "t": 3.445,
+   "tipo": "entrada",
+   "texto": "sí",
+   "nota": "lo que escribe la persona (marcador de la traza)"
+  },
+  {
+   "t": 3.457,
+   "tipo": "usuario",
+   "texto": "sí",
+   "via": "texto"
+  },
+  {
+   "t": 3.459,
+   "tipo": "pendiente",
+   "acciones": []
+  },
+  {
+   "t": 3.466,
+   "tipo": "estado",
+   "estado": "pensando"
+  },
+  {
+   "t": 4.486,
+   "tipo": "guardia",
+   "accion": "cerrar_proceso",
+   "args": {
+    "pid": 23984
+   },
+   "decision": "permitido",
+   "motivo": "el usuario dio permiso"
+  },
+  {
+   "t": 4.766,
+   "tipo": "herramienta",
+   "nombre": "cerrar_proceso",
+   "args": {
+    "pid": 23984
+   },
+   "nivel": "irreversible",
+   "resumen": "cerrado actualizador falso (PID 23984)",
+   "ms": 279.5
+  },
+  {
+   "t": 8.323,
+   "tipo": "verificador",
+   "ok": false,
+   "texto": "Ojo, no quedó: cerré «actualizador falso», pero se volvió a abrir solo; eso necesita al primo.",
+   "antes": {
+    "cpu": 91.8,
+    "cpu_proceso": {
+     "23984": 82.3
+    }
+   },
+   "despues": {
+    "cpu": 18.8
+   },
+   "ms": 4576.2
+  },
+  {
+   "t": 8.341,
+   "tipo": "guardia",
+   "accion": "avisar_al_primo",
+   "args": {
+    "mensaje": "Se repitió: programa «actualizador falso» consumiendo el procesador (antes el 7 de diciembre y hoy)."
+   },
+   "decision": "pide_permiso",
+   "motivo": "manda un mensaje: no se puede deshacer"
+  },
+  {
+   "t": 8.341,
+   "tipo": "pendiente",
+   "acciones": [
+    {
+     "accion": "avisar_al_primo",
+     "descripcion": "Dejarle un aviso al primo",
+     "nivel": "irreversible"
+    }
+   ]
+  },
+  {
+   "t": 8.342,
+   "tipo": "agente",
+   "texto": "Por cierto, esto mismo pasó el 7 de diciembre. Como ya se repitió, ¿quieres que le avise al primo para que lo revise a fondo?"
+  },
+  {
+   "t": 8.342,
+   "tipo": "entrada",
+   "texto": "no",
+   "nota": "lo que escribe la persona (marcador de la traza)"
+  },
+  {
+   "t": 8.343,
+   "tipo": "usuario",
+   "texto": "no",
+   "via": "texto"
+  },
+  {
+   "t": 8.344,
+   "tipo": "pendiente",
+   "acciones": []
+  },
+  {
+   "t": 8.344,
+   "tipo": "agente",
+   "texto": "Va, no toco nada. Si cambias de opinión, nada más dime."
+  }
+ ]
+}

@@ -1,0 +1,179 @@
+{
+ "traza": "traza_fallida_comando.json",
+ "titulo": "Comando que Windows no deja correr sin administrador",
+ "descripcion": "Con permiso, el agente corre «ipconfig /flushdns». Si Windows lo niega, el Verificador lo dice, el agente vuelve a proponerlo con administrador y la persona contesta «no».",
+ "resultado": {
+  "codigo": 1,
+  "verificador_ok": false,
+  "verificador_texto": "Ojo, no quedó: Windows no me dejó hacerlo sin permiso de administrador."
+ },
+ "generada": "2026-12-07T23:30:31",
+ "modo": "Agente(usar_llm=False): router de reglas, sin voz y sin Gemini",
+ "nota_privacidad": "t = segundos desde el inicio de la traza; rutas del usuario reemplazadas por %USERPROFILE%",
+ "eventos": [
+  {
+   "t": 0.0,
+   "tipo": "entrada",
+   "texto": "(propuesta directa del comando, como en la prueba E2)",
+   "nota": "marcador"
+  },
+  {
+   "t": 0.365,
+   "tipo": "guardia",
+   "accion": "ejecutar_comando",
+   "args": {
+    "comando": "ipconfig /flushdns",
+    "motivo": "Limpiar la memoria de direcciones de internet",
+    "comprobar": "Test-Connection -ComputerName 8.8.8.8 -Count 1 -Quiet"
+   },
+   "decision": "pide_permiso",
+   "motivo": "ipconfig cambia la red con /release, /renew o /flushdns",
+   "comando": "ipconfig /flushdns",
+   "administrador": false,
+   "riesgo": "cambia algo en tu compu"
+  },
+  {
+   "t": 0.366,
+   "tipo": "pendiente",
+   "acciones": [
+    {
+     "accion": "ejecutar_comando",
+     "descripcion": "Limpiar la memoria de direcciones de internet",
+     "nivel": "comando",
+     "comando": "ipconfig /flushdns",
+     "administrador": false,
+     "riesgo": "cambia algo en tu compu",
+     "comprobar": "Test-Connection -ComputerName 8.8.8.8 -Count 1 -Quiet"
+    }
+   ]
+  },
+  {
+   "t": 0.366,
+   "tipo": "entrada",
+   "texto": "sí",
+   "nota": "lo que escribe la persona (marcador de la traza)"
+  },
+  {
+   "t": 0.366,
+   "tipo": "usuario",
+   "texto": "sí",
+   "via": "texto"
+  },
+  {
+   "t": 0.367,
+   "tipo": "pendiente",
+   "acciones": []
+  },
+  {
+   "t": 0.368,
+   "tipo": "estado",
+   "estado": "pensando"
+  },
+  {
+   "t": 1.157,
+   "tipo": "guardia",
+   "accion": "ejecutar_comando",
+   "args": {
+    "comando": "ipconfig /flushdns",
+    "motivo": "Limpiar la memoria de direcciones de internet",
+    "comprobar": "Test-Connection -ComputerName 8.8.8.8 -Count 1 -Quiet"
+   },
+   "decision": "permitido",
+   "motivo": "el usuario dio permiso"
+  },
+  {
+   "t": 1.46,
+   "tipo": "herramienta",
+   "nombre": "ejecutar_comando",
+   "args": {
+    "comando": "ipconfig /flushdns",
+    "motivo": "Limpiar la memoria de direcciones de internet",
+    "comprobar": "Test-Connection -ComputerName 8.8.8.8 -Count 1 -Quiet"
+   },
+   "nivel": "comando",
+   "resumen": "«ipconfig /flushdns» → código 1 · La operación solicitada requiere elevación.",
+   "ms": 302.2,
+   "comando": "ipconfig /flushdns",
+   "codigo": 1,
+   "administrador": false,
+   "clasificacion": "pide_permiso",
+   "salida": "La operación solicitada requiere elevación.",
+   "error": "",
+   "ok": false
+  },
+  {
+   "t": 1.461,
+   "tipo": "verificador",
+   "ok": false,
+   "texto": "Ojo, no quedó: Windows no me dejó hacerlo sin permiso de administrador.",
+   "antes": {
+    "comprobacion": "True",
+    "red": {
+     "internet": true,
+     "dns": true,
+     "latencia_ms": 281
+    }
+   },
+   "despues": {},
+   "ms": 788.8
+  },
+  {
+   "t": 1.461,
+   "tipo": "guardia",
+   "accion": "ejecutar_comando",
+   "args": {
+    "comando": "ipconfig /flushdns",
+    "motivo": "Limpiar la memoria de direcciones de internet",
+    "comprobar": "Test-Connection -ComputerName 8.8.8.8 -Count 1 -Quiet",
+    "administrador": true
+   },
+   "decision": "pide_permiso",
+   "motivo": "ipconfig cambia la red con /release, /renew o /flushdns",
+   "comando": "ipconfig /flushdns",
+   "administrador": true,
+   "riesgo": "cambia algo en tu compu"
+  },
+  {
+   "t": 1.462,
+   "tipo": "pendiente",
+   "acciones": [
+    {
+     "accion": "ejecutar_comando",
+     "descripcion": "Limpiar la memoria de direcciones de internet",
+     "nivel": "comando",
+     "comando": "ipconfig /flushdns",
+     "administrador": true,
+     "riesgo": "cambia algo en tu compu",
+     "comprobar": "Test-Connection -ComputerName 8.8.8.8 -Count 1 -Quiet"
+    }
+   ]
+  },
+  {
+   "t": 1.463,
+   "tipo": "agente",
+   "texto": "¿Lo intento otra vez con permiso de administrador? Windows te va a preguntar si lo permites."
+  },
+  {
+   "t": 1.463,
+   "tipo": "entrada",
+   "texto": "no",
+   "nota": "lo que escribe la persona (marcador de la traza)"
+  },
+  {
+   "t": 1.464,
+   "tipo": "usuario",
+   "texto": "no",
+   "via": "texto"
+  },
+  {
+   "t": 1.464,
+   "tipo": "pendiente",
+   "acciones": []
+  },
+  {
+   "t": 1.465,
+   "tipo": "agente",
+   "texto": "Va, no toco nada. Si cambias de opinión, nada más dime."
+  }
+ ]
+}
